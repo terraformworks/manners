@@ -1,0 +1,9 @@
+{
+  "name": "manners-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Development workspace for the Manners family",
+  "workspaces": [
+    "licit"
+  ]
+}
