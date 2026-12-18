@@ -1,0 +1,13 @@
+.context/
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-journal
+*.sealed
+*.tgz
