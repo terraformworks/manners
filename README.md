@@ -42,7 +42,9 @@ From this repository's root, pack the CLI independently:
 npm pack --workspace licit
 ```
 
-To try the Python server or run its tests, enter the product directory first:
+To try the Python server or run its tests, enter the product directory first.
+The CLI supports Node 20 or newer; the full test suite's synthetic client needs
+Node 26 or newer.
 
 ```sh
 cd licit

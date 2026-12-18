@@ -5,7 +5,9 @@
 This change assembles the public product snapshots under their own directories.
 It does not rewrite or import Git history. Each original snapshot is identified
 below. Licit's package repository metadata is updated and two existing whitespace
-issues are removed. Its runtime logic is unchanged.
+issues are removed. Its runtime logic is unchanged. One inherited socket test now
+checks the documented Linux versus macOS/BSD setting while retaining its port
+isolation checks. CI uses Node 26 for the existing restricted synthetic client.
 
 Steady contributes a new product placeholder only. Its private source and
 planning notes remain in its existing repository. No files were copied from the

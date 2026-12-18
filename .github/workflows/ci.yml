@@ -18,7 +18,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
       - run: python -m pip install cryptography==51.0.1
       - name: Test Licit from its product directory
         working-directory: licit

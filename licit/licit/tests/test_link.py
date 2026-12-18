@@ -1376,8 +1376,8 @@ class SignedLinkTest(unittest.TestCase):
             self.assertEqual(len(control_calls), 0)
 
     def test_no_port_shadowing_on_0_0_0_0_and_engine_slow_client_deadline(self) -> None:
-        # 1. allow_reuse_address is False: EngineServer on 0.0.0.0 refuses to shadow an
-        #    already-listening 127.0.0.1 socket, and its own listening socket has SO_REUSEADDR=0.
+        # Linux permits restart after TIME_WAIT; macOS/BSD keep address reuse off.
+        # Both must refuse to shadow an already-listening socket.
         holder = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
             holder.bind(("127.0.0.1", 0))
@@ -1407,9 +1407,11 @@ class SignedLinkTest(unittest.TestCase):
             request_timeout_s=0.25,
         ) as srv:
             assert srv._httpd is not None
-            self.assertFalse(srv._httpd.allow_reuse_address)
+            expected_reuse = sys.platform.startswith("linux")
+            self.assertEqual(srv._httpd.allow_reuse_address, expected_reuse)
             self.assertEqual(
-                srv._httpd.socket.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR), 0
+                srv._httpd.socket.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR),
+                int(expected_reuse),
             )
             _, port = srv.address
             hijack = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
