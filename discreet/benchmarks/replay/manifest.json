@@ -1,0 +1,12 @@
+{
+ "version": "1.1",
+ "created": "2026-12-13",
+ "sha256": "9d1070c149588a4491dbea0780d22fa10c4897a92564e1bb04356c9e826f65ec",
+ "fictional": true,
+ "pairs": 150,
+ "domains": {
+  "business": 73,
+  "personal": 77
+ },
+ "relabelled": "2026-12-18: domain labels renamed to personal and business; case content unchanged"
+}

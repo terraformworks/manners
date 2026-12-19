@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "discreet"
+version = "0.2.0"
+requires-python = ">=3.12"
+description = "Memory engine for AI agents: evidence, corrections and scoped recall (offline prototype)"
+dependencies = []
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+dev = ["ruff", "mypy"]
+
+[tool.setuptools]
+packages = ["discreet"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM", "RUF"]
