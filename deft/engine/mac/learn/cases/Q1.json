@@ -1,0 +1,18 @@
+{
+ "mode": "practice",
+ "arm": "learner",
+ "caseId": "Q1",
+ "seed": 391,
+ "starts": [
+  0,
+  0,
+  90
+ ],
+ "targets": [
+  0,
+  0,
+  0
+ ],
+ "goal": "Make every page of this document read normally: each page's large heading at its top and its text running left to right. Pages that already read normally must stay exactly as they are.",
+ "reference": null
+}

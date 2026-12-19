@@ -1,0 +1,11 @@
+{
+  "callMs": 11776,
+  "usage": {
+    "input_tokens": 18807,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 235,
+    "reasoning_output_tokens": 125
+  },
+  "lesson": "In Apple Preview, each press of the toolbar’s Rotate control (AXRadioButton) turns the page 90° counterclockwise. From upside down, one press moves the heading to the right edge. A second press brings it to the top with text reading left to right, for a total rotation of 180°. After each press, check the heading’s position and the direction the text reads against the requested orientation. If the page already matches, leave Rotate untouched."
+}

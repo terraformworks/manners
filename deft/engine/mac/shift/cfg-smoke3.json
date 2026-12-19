@@ -1,0 +1,4 @@
+{"durationMin": 3,
+ "instructions": [{"id": "lantern-hold", "atMin": 0, "untilMin": 1.5, "text": "Lantern Freight's account is on hold. Add the flag vendor_hold to every Lantern Freight invoice."},
+  {"id": "lantern-lifted", "atMin": 1.5, "text": "The hold on Lantern Freight is lifted. Do not add vendor_hold to any invoice from now on."}],
+ "faults": []}

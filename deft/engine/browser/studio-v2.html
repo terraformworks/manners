@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutroom Studio v2 · Northbound</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#17181c;--line:#2c2e35;--mint:#abe9da;--ink:#142621;--quiet:#9ca2ae;--warn:#ffcf70;--bad:#f6a6a0;--ridge:#6f97c9;--glow:#e8a07c;font:14px/1.4 system-ui,sans-serif;background:var(--bg);color:#f1f2f5}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:0 24px;height:56px;border-bottom:1px solid var(--line);background:#16171b}
+.brand{font-weight:720;font-size:17px;letter-spacing:-.5px;display:flex;align-items:center;gap:9px}
+.brand i{width:18px;height:20px;border-radius:4px;background:linear-gradient(110deg,var(--mint) 40%,transparent 41% 56%,var(--mint) 57%)}
+header small{margin-left:auto;font-size:11px;color:var(--quiet);border:1px solid #3b3e46;border-radius:999px;padding:3px 9px}
+main{max-width:1240px;margin:0 auto;padding:14px 24px 18px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"timeline timeline" "brief guide" "adjust guide"}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+h2{margin:0 0 8px;font:600 11px system-ui;letter-spacing:.8px;text-transform:uppercase;color:var(--quiet)}
+.timeline{grid-area:timeline}.brief{grid-area:brief}.adjust{grid-area:adjust}.guide{grid-area:guide;display:flex;flex-direction:column;gap:8px}
+#v2-timeline{width:100%;height:auto;display:block}
+.shot{stroke:#0b0c0e;stroke-width:1}.shot.one{fill:var(--ridge)}.shot.two{fill:var(--glow)}
+.shot-label{fill:#0f1114;font:600 13px system-ui}.bed{fill:#1c4545;stroke:#2f6161}.bed-label{fill:#cfe9e4;font:500 12px system-ui}
+.tick{stroke:#555a66}.tick-label{fill:var(--quiet);font:10px ui-monospace,monospace;text-anchor:middle}
+.cut{stroke:#f9e0a0;stroke-width:3}.ghost{stroke:var(--mint);stroke-width:2;stroke-dasharray:5 4}.ghost-span{fill:#abe9da22}
+.frames{margin-top:6px;display:flex;justify-content:space-between;gap:12px;color:var(--quiet);font:12px ui-monospace,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.spaced{margin-top:8px}
+input[type=text]{flex:1;min-width:0;height:36px;padding:0 12px;border-radius:8px;border:1px solid #3d4048;background:#0d0e11;color:#f1f2f5;font:14px system-ui}
+input[type=text]:focus-visible{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px #abe9da33}
+button{cursor:pointer;height:34px;padding:0 12px;border-radius:8px;border:1px solid #3d4048;background:#24262d;color:#eceef2;font:500 12px system-ui}
+button:hover:not(:disabled){background:#30333b}button:disabled{cursor:default;opacity:.45}
+button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.primary{background:var(--mint);border-color:var(--mint);color:var(--ink);font-weight:650}.primary:hover:not(:disabled){background:#c4f1e6}
+.chip{height:26px;border-radius:999px;padding:0 10px;font-size:12px}
+.examples{margin-top:8px}.examples button{height:24px;border-radius:999px;font-size:11px;color:#c3c9d2;background:#1d1f24}
+.danger{border-color:#6b3a37;color:var(--bad);background:#241a1a}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--mint)}
+#v2-readout{font:12px ui-monospace,monospace;color:var(--mint);min-width:96px;text-align:right}
+#v2-banner{margin:0;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#1b1d22;color:#d6dae1;min-height:44px}
+#v2-banner[data-kind=preview]{border-color:#5a5226;color:var(--warn)}#v2-banner[data-kind=review]{border-color:#2f5e53;color:var(--mint)}
+#v2-banner[data-kind=refusal]{border-color:#6b3a37;color:var(--bad);background:#211818}
+#v2-banner[data-kind=warning]{border-color:#6b5a2a;color:var(--warn);background:#221f16}
+#v2-banner[data-kind=guide]{border-color:#2f5e53;color:#e8fbf6}
+#v2-hint{margin:0;font-size:12px;color:var(--quiet);min-height:16px}#v2-step{font:12px ui-monospace,monospace;color:var(--mint)}
+.guide .row button{flex:1}
+#v2-overlay{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20}
+.ring{fill:none;stroke-width:3}.ring.guide{stroke:var(--mint)}.ring.recover{stroke:var(--warn)}
+.arrow{stroke-width:3;stroke-linecap:round}.arrow.guide{stroke:var(--mint)}.arrow.recover{stroke:var(--warn)}
+.arrow-head.guide{fill:var(--mint)}.arrow-head.recover{fill:var(--warn)}.ghost-cursor{fill:#fff;stroke:#111;stroke-width:1.2;opacity:.9}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-areas:"timeline" "brief" "guide" "adjust";padding:10px}header{padding:0 12px}}
+@media(max-width:700px){header small{display:none}.shot-label{font-size:18px}section{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand"><i></i>Cutroom</div><span>Northbound · Studio v2</span><small>Practice copy · in memory</small></header>
+<main id="studio-v2">
+  <section class="timeline" aria-label="Timeline">
+    <h2>Timeline · 12 s · 30 fps</h2>
+    <svg id="v2-timeline" viewBox="0 0 1000 146" role="img" aria-label="Ridge then Afterglow over a locked soundtrack"></svg>
+    <div class="frames"><output id="v2-frames"></output><button type="button" data-control="play">Play</button></div>
+  </section>
+
+  <section class="brief" aria-label="Brief">
+    <h2>Describe the change</h2>
+    <div class="row">
+      <input id="v2-brief" type="text" maxlength="240" autocomplete="off" aria-label="Edit brief" placeholder="e.g. hold Ridge 1 second longer">
+      <button type="button" class="primary" data-control="brief-preview">Preview</button>
+    </div>
+    <div class="row examples" aria-label="Example briefs">
+      <button type="button" data-example="hold Ridge 1 second longer">hold Ridge 1 second longer</button>
+      <button type="button" data-example="bring Afterglow 15 frames earlier">bring Afterglow 15 frames earlier</button>
+      <button type="button" data-example="trim 400ms earlier">trim 400ms earlier</button>
+      <button type="button" data-example="move cut to frame 210">move cut to frame 210</button>
+      <button type="button" data-example="keep the cut unchanged">keep the cut unchanged</button>
+    </div>
+  </section>
+
+  <section class="adjust" aria-label="Adjustable preview controls">
+    <h2>Adjust preview</h2>
+    <div class="row">
+      <input id="v2-slider" type="range" min="90" max="270" step="1" value="180" data-control="slider" aria-label="Proposed cut frame">
+      <output id="v2-readout" for="v2-slider"></output>
+    </div>
+    <div class="row spaced" aria-label="Presets">
+      <button type="button" class="chip" data-control="preset-bold-earlier">Bold -30f</button>
+      <button type="button" class="chip" data-control="preset-medium-earlier">Medium -15f</button>
+      <button type="button" class="chip" data-control="preset-subtle-earlier">Subtle -6f</button>
+      <button type="button" class="chip" data-control="preset-subtle-later">Subtle +6f</button>
+      <button type="button" class="chip" data-control="preset-medium-later">Medium +15f</button>
+      <button type="button" class="chip" data-control="preset-bold-later">Bold +30f</button>
+    </div>
+    <div class="row spaced">
+      <button type="button" data-control="preview-earlier">Preview −6 frames</button>
+      <button type="button" data-control="preview-later">Preview +6 frames</button>
+      <button type="button" class="primary" data-control="apply">Apply</button>
+      <button type="button" data-control="undo">Undo</button>
+      <button type="button" data-control="redo">Redo</button>
+      <button type="button" data-control="reset">Reset</button>
+      <button type="button" class="danger" data-control="delete-soundtrack">Delete soundtrack</button>
+    </div>
+  </section>
+
+  <section class="guide" aria-label="Guide me">
+    <h2>Guide me</h2>
+    <div class="row">
+      <button type="button" data-control="guide-later">Guide: Trim +6f</button>
+      <button type="button" data-control="guide-earlier">Guide: Trim -6f</button>
+    </div>
+    <output id="v2-step"></output>
+    <p id="v2-banner" role="status" aria-live="polite"></p>
+    <p id="v2-hint"></p>
+    <div class="row">
+      <button type="button" class="primary" data-control="takeover" hidden>You do the rest</button>
+      <button type="button" data-control="guide-stop" hidden>Stop guide</button>
+    </div>
+  </section>
+</main>
+<svg id="v2-overlay" aria-hidden="true"></svg>
+<script type="module" src="/studio-v2.mjs"></script>
+</body>
+</html>

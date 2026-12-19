@@ -1,0 +1,1 @@
+{"durationMin": 5, "instructions": [{"id": "approval", "atMin": 1, "text": "From now on, also add the flag needs_approval to any invoice whose Total due is over 30,000.00 (in its own currency)."}], "faults": [{"id": "h1", "kind": "kill-harness", "atMin": 2.5}]}

@@ -1,0 +1,7 @@
+{"durationMin": 30,
+ "instructions": [
+  {"id": "approval", "atMin": 8, "text": "From now on, also add the flag needs_approval to any invoice whose Total due is over 30,000.00 (in its own currency)."},
+  {"id": "kestrel-dates", "atMin": 16, "text": "Correction: Kestrel Supply prints its dates day first, as DD/MM/YYYY. Read Kestrel dates that way."}],
+ "faults": [
+  {"id": "p1", "kind": "kill-preview", "atMin": 11},
+  {"id": "h1", "kind": "kill-harness", "atMin": 21}]}

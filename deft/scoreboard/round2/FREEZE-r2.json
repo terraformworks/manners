@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "round": 2,
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": "round2/fixtures/generate_r2_fixtures.py",
+      "sha256": "d78ef78d15ae6e376cb086d2a24ee993f4d47819027a2028aaa7688c65e7a810",
+      "bytes": 32191
+    },
+    {
+      "path": "round2/grader-r2.mjs",
+      "sha256": "ed5ea7886013b8070f22aebe61e1014ba9e265699e721c37f00c1047f2c21a74",
+      "bytes": 56086
+    },
+    {
+      "path": "round2/model-cli-r2.mjs",
+      "sha256": "6e2d06a7f17b0d5bcb87249e157f1a7b694343f29a9e6412a39611f04d63072c",
+      "bytes": 26564
+    },
+    {
+      "path": "round2/office-driver-2026-12-15.py",
+      "sha256": "b55470e863c519c0b8756100b881faba82385ab5006f0662be437e71eed1997c",
+      "bytes": 94958
+    },
+    {
+      "path": "round2/report-r2.mjs",
+      "sha256": "c7038eda4c0c2f6a9eec36ee5b8948ad5d192dea087f3da4d4c5db8d84fafc5a",
+      "bytes": 24889
+    },
+    {
+      "path": "round2/run-scoreboard.mjs",
+      "sha256": "2b8c430b0a662588bf605767116a1f31c3523b39250f68e63191f2e1b6f6f93f",
+      "bytes": 33355
+    },
+    {
+      "path": "round2/tasks-r2.json",
+      "sha256": "a385b7955e2ee7bb65dde86fa9d03cec07a3695922efc6fcbe7b93d519e3dd12",
+      "bytes": 40687
+    },
+    {
+      "path": "round2/web-driver-2026-12-15.mjs",
+      "sha256": "35b2e4857b36b1c7fbbfe9935edb65039e43d15fbb9bc2db427b5120c8520c64",
+      "bytes": 63470
+    }
+  ],
+  "bundleSha256": "81ed2c2548ed758146ffa7f91561fc7a3be3f022a06d9652f717fb9a02ea526f",
+  "generatedAt": "2026-12-15T06:18:00.000Z",
+  "frozenAt": "2026-12-15T06:18:12.602Z",
+  "generatedBy": "cu-lead (b7f7a037)",
+  "signedOffBy": "claude-opus-5-5-reviewer-135b97e2 (tasks/grader/report/manifest) + claude-opus-5-5-reviewer-839e9695 (drivers/cli/runner)",
+  "status": "approved"
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@terraformworks/computer-use",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.4"
+  },
+  "bin": {
+    "cu": "./bin/cu"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:native": "swift build --package-path native -c release",
+    "test": "node --test test/*.test.ts",
+    "test:planner": "node test/planner-smoke.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "smol-toml": "1.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3"
+  }
+}

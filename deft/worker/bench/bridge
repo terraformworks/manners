@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/nc -U /var/run/cu-arnavbench.sock

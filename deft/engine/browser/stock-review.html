@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="conductor-theme" content="none">
+<meta name="conductor-embed-aspect" content="1:1">
+<title>Stock review</title>
+<style>
+:root{--paper:#f3f6f7;--ink:#162f3d;--quiet:#506574;--line:#d7e0e5;--accent:#09675b;--warn:#974308;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}main{max-width:1180px;margin:auto;padding:clamp(14px,3vw,35px)}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.7px}h2{font-size:20px;letter-spacing:-.5px;overflow-wrap:anywhere}button,input{font:inherit;color:inherit}button{border:0;background:transparent;cursor:pointer}
+button:hover{background:#e6efef}button:focus-visible,input:focus-visible{outline:3px solid #318bd7;outline-offset:-3px}button:disabled{opacity:.5;cursor:default}
+header,footer,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.note,footer,.label{font-size:12px;color:var(--quiet)}header .note{padding-top:2px}
+#open-count{color:var(--warn)}#reset{border:1px solid #bacbd0;border-radius:5px;padding:6px 10px;font-weight:550;font-size:12px}
+nav{justify-content:flex-start;gap:3px;margin:16px 0 10px}
+nav button{font-size:12px;font-weight:570;padding:7px 10px;border-radius:5px}nav [aria-pressed=true]{color:#fff;background:var(--ink)}
+.work{display:grid;grid-template-columns:minmax(172px,32%) minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.queue{border-right:1px solid var(--line);min-width:0;background:#fcfdfe}
+#search{border:none;border-bottom:1px solid var(--line);padding:12px;width:100%;font-size:13px;background:var(--paper)}
+#issues{height:clamp(320px,calc(100dvh - 240px),590px);overflow:auto}
+.issue{display:block;text-align:left;width:100%;border-bottom:1px solid var(--line);padding:10px 14px}
+.issue[aria-current=true]{background:#e2f3ee;box-shadow:inset 3px 0 var(--accent)}
+.issue small{display:block;color:var(--quiet);margin-top:2px;font-size:11px}
+.code,td:first-child{font:600 13px ui-monospace,monospace}.issue span{float:right;color:var(--quiet);font-size:11px}
+#details{padding:clamp(15px,3vw,30px);min-width:0}#kind{font-size:12px;padding:3px 7px;color:var(--warn);background:#fff0dd;border-radius:4px;font-weight:600}
+#details h2{margin:14px 0 3px;line-height:1.25}
+#selected-code{font-size:14px}
+#reason{color:var(--quiet);margin-top:9px;font-size:13px}
+table{width:100%;border-collapse:collapse;text-align:left;margin:16px 0 12px;font-size:13px;overflow-wrap:anywhere}
+th,td{border-bottom:1px solid var(--line);padding:8px 3px}th{font-weight:500;color:var(--quiet);font-size:11px}td:last-child,th:last-child{text-align:right}
+td:last-child{font-weight:650;font-size:16px}#impact{font-size:13px;margin:10px 0 12px;color:var(--accent)}
+#adjust{padding:9px 15px;background:var(--accent);color:#fff;border-radius:6px;font-weight:600;font-size:13px}
+#adjust:hover{background:#074a41}#scope{margin-top:12px}#empty{padding:12px}footer{margin-top:12px}
+@media(max-width:560px){.work{grid-template-columns:1fr}.queue{border-right:none;border-bottom:1px solid var(--line)}#issues{display:flex;height:auto;overflow-x:auto}
+nav button{font-size:11px;padding-inline:5px}header{align-items:flex-start;display:grid;grid-template-columns:1fr auto}
+#reset{font-size:11px}h1{font-size:20px}
+.issue{min-width:163px;border-bottom:0;border-right:1px solid var(--line);padding:8px 10px}.issue[aria-current=true]{box-shadow:inset 0 -3px var(--accent)}
+nav{margin-top:9px;gap:0}nav button{padding:6px 7px}#details h2{font-size:17px;margin-top:9px}table{margin-top:9px}td,th{padding:6px 1px}
+#search{padding:9px}#reset{padding:5px 8px}}
+</style>
+</head><body><main>
+<header><div><h1>Stock review <span class="note"><span id="open-count"></span> open</span></h1>
+<p class="note" id="summary" aria-live="polite"></p></div>
+<button id="reset" disabled>Reset preview</button></header>
+<nav aria-label="Filter discrepancies" id="filters"></nav>
+<div class="work">
+<section class="queue" aria-label="Discrepancies">
+<input type="search" id="search" aria-label="Search by code, name or reference" placeholder="Find code or name">
+<div id="issues"></div></section>
+<section id="details" aria-label="Compare source records">
+<div class="line"><span id="kind"></span><span class="label" id="batch"></span></div>
+<h2 id="title"></h2><div class="code" id="selected-code"></div>
+<p id="reason"></p>
+<table><thead><tr><th>Reference</th><th>Source</th><th>Revision</th><th>Units</th></tr></thead><tbody id="compare"></tbody></table>
+<p id="impact" aria-live="polite"></p>
+<button type="button" id="adjust"></button>
+<p class="note" id="scope">Preview only. The source files stay unchanged.</p>
+</section></div>
+<footer><span>13 Dec 2026 · Synthetic catalog</span><span id="lineage"></span></footer>
+</main>
+<script id="records" type="application/json">__STOCK_DATA__</script>
+<script type="module">
+const data=JSON.parse(document.getElementById('records').textContent)
+const $=id=>document.getElementById(id)
+const names={all:'All',quantity:'Quantity',missing:'Missing',wrong_revision:'Revision',ambiguous:'Duplicate'}
+const {totals,exceptions}=data
+let staged=null
+let filter='all',current=exceptions[0]
+const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node}
+for(const [key,label] of Object.entries(names)){
+  const n=exceptions.filter(r=>key==='all'||r.status===key).length
+  const b=el('button',label+' '+n)
+  b.id='filter-'+key
+  b.onclick=()=>{filter=key;current=null;$('search').value='';draw()}
+  $('filters').append(b)
+}
+function draw(){
+  const q=$('search').value.toLowerCase().trim()
+  const rows=exceptions.filter(r=>(filter==='all'||r.status===filter)&&
+    [r.title,r.code,r.revision,r.primaryRef,...r.secondaryRefs].some(s=>s.toLowerCase().includes(q)))
+  const focus=document.activeElement?.id
+  if(!rows.includes(current))current=rows[0]
+  const count=staged?1:0
+  $('open-count').textContent=totals.exceptions-count
+  $('summary').textContent=(staged?'Projected · ':'')+(totals.matched+count)+' of '+totals.primaryRows+
+    ' matched · '+totals.secondaryRows+' stock rows'+(staged?' · '+staged.primaryRef+' staged':'')
+  $('reset').disabled=!staged
+  $('lineage').textContent=data.unused.length+' unused stock rows · '+(totals.secondaryQuantity-
+    (staged?.delta??0)).toLocaleString('en-US')+' units'+(staged?' projected':' in stock')
+  for(const b of $('filters').children)b.setAttribute('aria-pressed',b.id==='filter-'+filter)
+  const list=$('issues')
+  list.replaceChildren()
+  for(const r of rows){
+    const b=el('button','')
+    b.className='issue'; b.id='row-'+r.primaryRef
+    b.setAttribute('aria-current',current===r)
+    const code=el('strong',r.code);code.className='code'
+    b.append(el('span',r.primaryRef),code,el('small',staged===r?'Correction staged':names[r.status]+' · '+r.revision))
+    b.onclick=()=>{current=r;draw()}
+    list.append(b)
+  }
+  if(focus?.startsWith('row-'))$(focus)?.focus({preventScroll:true})
+  $('details').hidden=!current
+  if(!current){const p=el('p','No matching items. Clear the search or select All.');p.id='empty';list.append(p);return}
+  const r=current, active=staged===r
+  $('title').textContent=r.title
+  $('kind').textContent=active?'Correction staged':names[r.status]
+  $('batch').textContent=r.part+' / '+r.primaryRef
+  $('selected-code').textContent=r.code
+  $('reason').textContent={
+    quantity:'The stock register lists '+Math.abs(r.delta)+(r.delta>0?' more':' fewer')+' units than the catalog.',
+    wrong_revision:'The code matches, but the revision differs. Confirm the current revision before using this quantity.',
+    ambiguous:'More than one stock record matches. Choose the authoritative record before reconciling.',
+    missing:'No stock entry has this code. Check the source register before adding a new record.'
+  }[r.status]
+  const body=$('compare');body.replaceChildren()
+  function line(ref,source,rev,qty,id){
+    const tr=el('tr','')
+    const amount=el('td',qty)
+    if(id)amount.id=id
+    tr.append(el('td',ref),el('td',source),el('td',rev),amount)
+    body.append(tr)
+  }
+  line(r.primaryRef,'Catalog',r.revision,r.primaryQuantity)
+  for(const c of r.candidates)line(c.sourceKey,'Stock',c.revision,c.quantity)
+  if(active)line(r.secondaryRefs[0],'Preview',r.revision,r.primaryQuantity,'projected-stock')
+  $('impact').textContent=r.status==='quantity'?
+    'Would update '+r.part+' and the full report. Four other parts stay unchanged.':
+    'Manual review required in '+r.part+'.'
+  $('adjust').hidden=r.status!=='quantity'
+  $('adjust').disabled=!!staged&&!active
+  if(staged&&!active&&r.status==='quantity')$('impact').textContent='Reset the preview for '+staged.primaryRef+' to compare this change.'
+  $('adjust').textContent=active?'Undo preview':'Preview '+r.secondaryQuantity+' → '+r.primaryQuantity+' units'
+}
+$('search').oninput=draw
+$('adjust').onclick=()=>{
+  if(current?.status!=='quantity'||(staged&&current!==staged))return
+  staged=staged?null:current
+  draw()
+}
+$('reset').onclick=()=>{staged=null;draw()}
+draw()
+</script></body></html>

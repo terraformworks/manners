@@ -1,0 +1,3 @@
+{"durationMin": 5, "model": {"provider": "relay", "name": "claude-opus-5-5"},
+ "instructions": [{"id": "approval", "atMin": 0, "text": "Add the flag needs_approval to any invoice whose Total due is over 30,000.00 (in its own currency)."}],
+ "faults": []}

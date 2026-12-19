@@ -1,0 +1,8 @@
+run/
+run-*/
+*.sqlite*
+*.webm
+*.mp4
+*.mov
+__pycache__/
+*.tap

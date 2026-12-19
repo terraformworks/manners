@@ -1,0 +1,71 @@
+/* Studio command bar (/?studio=1). Everything here is inert while #studio is hidden. */
+#studio[hidden],#studio [hidden]{display:none!important}
+#studio{--studio-mint:var(--mint,#abe9da);--studio-ink:#142621;background:linear-gradient(180deg,#16171b,#131417);border-bottom:1px solid var(--line,#303238)}
+.studio-bar{max-width:1600px;margin:0 auto;padding:10px 2.5%;display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"label input actions" "scope examples status";
+  gap:8px 12px;align-items:center}
+.studio-label{grid-area:label;display:flex;align-items:center;gap:8px;font:650 13px system-ui;letter-spacing:.2px;color:#f1f2f5}
+.studio-mark{width:8px;height:8px;border-radius:50%;background:var(--studio-mint);box-shadow:0 0 0 3px #abe9da26}
+#brief-input{grid-area:input;min-width:0;width:100%;height:36px;padding:0 12px;border-radius:8px;border:1px solid #3d4048;
+  background:#0d0e11;color:#f1f2f5;font:14px system-ui;transition:border-color .12s,box-shadow .12s}
+#brief-input:hover{border-color:#4a4e58}
+#brief-input:focus-visible{outline:none;border-color:var(--studio-mint);box-shadow:0 0 0 3px #abe9da33}
+.studio-actions{grid-area:actions;display:flex;align-items:center;gap:6px}
+.studio-actions button{height:34px;padding:0 13px;display:inline-flex;align-items:center}
+#brief-preview{color:var(--studio-mint);background:#abe9da14;border-color:#abe9da66}
+#brief-preview:hover:not(:disabled){background:#abe9da26}
+#brief-apply{background:var(--studio-mint);border-color:var(--studio-mint);color:var(--studio-ink);font-weight:650}
+#brief-apply:hover:not(:disabled){background:#c4f1e6}
+#brief-undo,#brief-redo{background:transparent;color:#c9ced8}
+#brief-undo:hover:not(:disabled),#brief-redo:hover:not(:disabled){background:#272931}
+.studio-sep{width:1px;height:20px;background:#3a3d45;margin:0 3px}
+.studio-scope{grid-area:scope;justify-self:start;font:500 11px system-ui;color:var(--quiet,#9ca2ae);border:1px solid #33363e;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.studio-examples{grid-area:examples;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.studio-try{font:500 11px system-ui;color:#727886;text-transform:uppercase;letter-spacing:.6px;margin-right:2px}
+.brief-example{height:26px;padding:0 10px;border-radius:999px;background:#1e2026;border-color:#33363e;color:#c9cfd8;font:500 12px system-ui;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brief-example:hover{border-color:#abe9da80;color:#e8fbf6;background:#22262a}
+#brief-status{grid-area:status;justify-self:end;margin:0;max-width:40ch;text-align:right;font:12px/1.35 system-ui;color:var(--quiet,#9ca2ae)}
+#brief-status[data-state="preview"]{color:#ffdf79}
+#brief-status[data-state="applied"]{color:var(--studio-mint)}
+#brief-status[data-state="error"]{color:#f6a6a0}
+
+/* Fit header + bar + monitor + timeline into 1280x800 without scrolling, only while the bar shows. */
+body:has(#studio:not([hidden])) .monitor-title{height:30px}
+body:has(#studio:not([hidden])) #scene,body:has(#studio:not([hidden])) #decision-frames{height:clamp(180px,calc(100dvh - 500px),64vw)}
+body:has(#studio:not([hidden])) #scene{width:auto}
+body:has(#studio:not([hidden])) .tools{padding-block:8px}
+body:has(#studio:not([hidden])) .tracks{padding-bottom:14px}
+body:has(#studio:not([hidden])) #video{height:66px}
+body:has(#studio:not([hidden])) #audio{height:38px}
+body:has(#studio:not([hidden])) aside{grid-template-rows:66px 43px}
+body:has(#studio:not([hidden])) footer{padding-block:8px}
+
+/* Embedded 650-900px: wrapped header, three compact rows. */
+@media(max-width:900px){
+  body:has(#studio:not([hidden])){--cu-card-width:clamp(176px,50vw - 68px,280px)}
+  body:has(#studio:not([hidden])) #assistant-host{width:auto}
+  .studio-bar{padding:8px 12px;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"label status" "input actions" "examples examples";gap:7px 10px}
+  .studio-scope{display:none}
+  #brief-status{max-width:none}
+  .studio-actions button{padding:0 10px}
+  body:has(#studio:not([hidden])) #scene,body:has(#studio:not([hidden])) #decision-frames{height:clamp(135px,calc(100dvh - 490px),56vw)}
+}
+@media(max-width:600px){
+  body:has(#studio:not([hidden])) header{font-size:0;gap:0;padding:7px 10px}
+  body:has(#studio:not([hidden])) header :is(.divider,.crumb,strong){display:none}
+  body:has(#studio:not([hidden])) .tools{gap:4px}
+  body:has(#studio:not([hidden])) .tools button{padding:5px}
+  body:has(#studio:not([hidden])) .tools b{display:none}
+  body:has(#studio:not([hidden])) .transport{font-size:10px}
+  body:has(#studio:not([hidden])) #roll-context{max-width:100%;font-size:12px}
+  .transport:has(#decision-request) :is(output,span:last-child:not(#decision-request)){display:none}
+  .transport:has(#decision-request){justify-content:center}
+  .studio-bar{grid-template-columns:1fr;grid-template-areas:"label" "input" "actions" "examples" "status"}
+  #brief-status{justify-self:start;text-align:left}
+  .studio-examples{flex-wrap:nowrap}
+  .studio-try{display:none}
+  .brief-example{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){#brief-input{transition:none}}

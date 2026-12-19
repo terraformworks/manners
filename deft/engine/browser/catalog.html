@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger · Synthetic Parts Catalog</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --panel: #161920;
+  --panel-alt: #1c2029;
+  --line: #2a2f3a;
+  --line-strong: #3b4252;
+  --text: #f1f4f9;
+  --muted: #9aa3b2;
+  --mint: #abe9da;
+  --cyan: #38bdf8;
+  --amber: #fbbf24;
+  --rose: #fda4af;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.4 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#catalog-app {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--mint), var(--cyan));
+  flex-shrink: 0;
+}
+
+.brand-sub {
+  color: var(--muted);
+  font-weight: 450;
+}
+
+.meta-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 11px/1 var(--mono);
+  color: var(--muted);
+}
+
+.chip {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-alt);
+  color: var(--text);
+}
+
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field input {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
+  font: 12.5px/1 var(--mono);
+}
+
+#code-input { width: 190px; }
+#rev-input { width: 116px; }
+
+.field input::placeholder { color: #677082; }
+
+.field input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-alt);
+  color: var(--text);
+  font: 600 12px/1 var(--sans);
+  cursor: pointer;
+}
+
+.btn:hover { background: #262c38; }
+
+.btn-primary {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #0e1f1b;
+}
+
+.btn-primary:hover { background: #c5f2e6; }
+
+#search-status {
+  margin-left: auto;
+  align-self: center;
+  font: 12px/1.2 var(--mono);
+  color: var(--muted);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(310px, 1fr);
+  min-height: 0;
+  background: var(--bg);
+}
+
+.list-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border-right: 1px solid var(--line);
+}
+
+.grid-head,
+.row-btn {
+  display: grid;
+  grid-template-columns: 98px 54px minmax(0, 1fr) 68px 86px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.grid-head {
+  height: 30px;
+  background: var(--panel-alt);
+  border-bottom: 1px solid var(--line);
+  font: 600 10.5px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#results-list {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+#results-list[data-state="loading"] {
+  opacity: 0.55;
+}
+
+.row-btn {
+  width: 100%;
+  height: 34px;
+  border: 0;
+  border-bottom: 1px solid #1f242e;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-btn:hover { background: #191e28; }
+
+.row-btn:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: -2px;
+}
+
+.row-btn[data-selected="true"] {
+  background: rgba(56, 189, 248, 0.14);
+  box-shadow: inset 3px 0 0 var(--cyan);
+}
+
+.cell-code {
+  font: 600 12px/1 var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-rev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-alt);
+  font: 600 11px/1 var(--mono);
+  color: var(--mint);
+}
+
+.cell-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+
+.cell-bin {
+  font: 11.5px/1 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-status {
+  justify-self: end;
+  font: 600 10.5px/1 var(--mono);
+  padding: 3px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+}
+
+.cell-status[data-status="Active"] {
+  color: var(--mint);
+  border-color: rgba(171, 233, 218, 0.35);
+  background: rgba(171, 233, 218, 0.08);
+}
+
+.cell-status[data-status="Low Stock"] {
+  color: var(--amber);
+  border-color: rgba(251, 191, 36, 0.38);
+  background: rgba(251, 191, 36, 0.09);
+}
+
+.cell-status[data-status="Audit Hold"] {
+  color: var(--rose);
+  border-color: rgba(253, 164, 175, 0.38);
+  background: rgba(253, 164, 175, 0.09);
+}
+
+.empty-state {
+  padding: 28px 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.detail-pane {
+  padding: 16px 18px;
+  background: var(--panel);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.detail-empty {
+  padding: 20px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.selected-key {
+  font: 600 11.5px/1 var(--mono);
+  color: var(--cyan);
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.detail-heading {
+  margin: 0 0 4px;
+  font: 700 18px/1.25 var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.detail-title {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #d6dde8;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.detail-grid div {
+  padding: 10px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.detail-grid dt {
+  font: 600 10.5px/1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.detail-grid dd {
+  width: fit-content;
+  margin: 0;
+  font: 600 13.5px/1.25 var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+#ink { position:fixed; inset:0; z-index:20; pointer-events:none; }
+.selection-tools { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.selection-tools [aria-pressed="true"] { color:var(--mint); border-color:var(--mint); }
+#document-preview { padding:14px; border:1px dashed var(--amber); border-radius:8px; }
+#document-preview strong { color:var(--amber); font-size:12px; }
+#document-preview p { margin:10px 0 0; }
+.footbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font: 11px/1.2 var(--mono);
+}
+
+@media (max-width: 820px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(220px, 1fr) auto;
+  }
+  .list-pane {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<div id="catalog-app" data-seed="1" data-selected-key="">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Ledger</span>
+      <span class="brand-sub">/ Synthetic Parts Catalog</span>
+    </div>
+    <div class="meta-chips">
+      <span id="seed-badge" class="chip">Seed 0001</span>
+      <span id="total-badge" class="chip">36 items</span>
+    </div>
+  </header>
+
+  <form id="search-form" class="search-bar" role="search" aria-label="Catalog search">
+    <div class="field">
+      <label for="code-input">Item code</label>
+      <input id="code-input" name="code" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. KLV-4821">
+    </div>
+    <div class="field">
+      <label for="rev-input">Revision</label>
+      <input id="rev-input" name="revision" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. R04">
+    </div>
+    <button id="search-submit" class="btn btn-primary" type="submit">Search</button>
+    <button id="search-clear" class="btn" type="button">Reset</button>
+    <output id="search-status" role="status" aria-live="polite" for="code-input rev-input">Ready</output>
+  </form>
+
+  <main class="workspace">
+    <section class="list-pane" aria-label="Inventory list">
+      <div class="grid-head" aria-hidden="true">
+        <span>Code</span>
+        <span>Rev</span>
+        <span>Title</span>
+        <span>Bin</span>
+        <span style="justify-self:end">Status</span>
+      </div>
+      <div id="results-list" role="region" aria-label="Search results" aria-busy="false" data-state="ready"></div>
+    </section>
+
+    <aside id="detail-pane" class="detail-pane" aria-label="Record details" data-selected-key="">
+      <div id="detail-empty" class="detail-empty">
+        Select an inventory record to inspect its exact heading, title, quantity, and source revision.
+      </div>
+      <article id="detail-content" hidden>
+        <div class="detail-top">
+          <span id="detail-status" class="cell-status" data-field="status"></span>
+          <output id="selected-key" class="selected-key" data-field="selected-key" aria-label="Selected record key"></output>
+        </div>
+        <h2 id="detail-heading" class="detail-heading" data-field="heading"></h2>
+        <p id="detail-title" class="detail-title" data-field="title"></p>
+        <dl class="detail-grid">
+          <div>
+            <dt>Item code</dt>
+            <dd id="detail-code" data-field="code"></dd>
+          </div>
+          <div>
+            <dt>Revision</dt>
+            <dd id="detail-revision" data-field="revision"></dd>
+          </div>
+          <div>
+            <dt>Quantity (units)</dt>
+            <dd id="detail-quantity" data-field="quantity"></dd>
+          </div>
+          <div>
+            <dt>Source revision</dt>
+            <dd id="detail-source-revision" data-field="source-revision"></dd>
+          </div>
+          <div>
+            <dt>Warehouse bin</dt>
+            <dd id="detail-bin" data-field="bin"></dd>
+          </div>
+          <div>
+            <dt>Category</dt>
+            <dd id="detail-category" data-field="category"></dd>
+          </div>
+        </dl>
+        <div class="selection-tools" role="group" aria-label="Understand this selection">
+          <button type="button" class="btn" id="explain" aria-pressed="false">Explain</button>
+          <button type="button" class="btn" id="plan" aria-pressed="false">Plan</button>
+          <button type="button" class="btn" id="review" aria-pressed="false">Review</button>
+        </div>
+        <section id="document-preview" hidden aria-label="Document preview">
+          <strong>Preview only</strong>
+          <p></p>
+          <p></p>
+        </section>
+      </article>
+    </aside>
+  </main>
+
+  <footer class="footbar">
+    <span id="gesture-hint" role="status">Shift + point or circle a value to explain · / focus code · Enter search · ↑/↓ navigate</span>
+    <span>Local synthetic fixture · No external requests</span>
+  </footer>
+</div>
+<script type="module" src="./catalog.mjs"></script>
+<script type="module" src="./catalog-help.mjs"></script>
+</body>
+</html>

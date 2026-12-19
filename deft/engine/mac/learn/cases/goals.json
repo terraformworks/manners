@@ -1,0 +1,6 @@
+{
+ "0": "Make the page read normally: its large heading at the top of the window and the text running left to right.",
+ "90": "Turn the page so that its top edge (where the large heading is) faces the right-hand side of the window.",
+ "180": "Turn the page upside down: its top edge (where the large heading is) should face the bottom of the window.",
+ "270": "Turn the page so that its top edge (where the large heading is) faces the left-hand side of the window."
+}

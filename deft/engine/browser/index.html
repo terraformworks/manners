@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutroom · Northbound</title>
+<link rel="stylesheet" href="/editor.css">
+<link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+<header><div class="brand"><i></i>Cutroom</div><span class="divider"></span>Northbound <span class="crumb">/</span> <strong>Rough cut</strong><small>Practice copy</small><div id="assistant-host"></div></header>
+<section id="studio" hidden aria-label="Practice edit brief">
+  <div class="studio-bar">
+    <label class="studio-label" for="brief-input"><span class="studio-mark" aria-hidden="true"></span>Brief</label>
+    <input id="brief-input" type="text" maxlength="240" placeholder="Try “Move the cut 6 frames earlier”" autocomplete="off" spellcheck="false" aria-describedby="brief-status">
+    <div class="studio-actions">
+      <button type="button" id="brief-preview">Preview</button>
+      <button type="button" id="brief-apply" hidden>Apply</button>
+      <span class="studio-sep" aria-hidden="true"></span>
+      <button type="button" id="brief-undo" disabled>Undo</button>
+      <button type="button" id="brief-redo" disabled>Redo</button>
+    </div>
+    <span class="studio-scope">Practice copy · in memory</span>
+    <div class="studio-examples" role="group" aria-label="Example requests">
+      <span class="studio-try" aria-hidden="true">Try</span>
+      <button type="button" class="brief-example" data-brief="Hold the first shot a fifth of a second longer">Hold the first shot a fifth of a second longer</button>
+      <button type="button" class="brief-example" data-brief="Bring Afterglow in 200 ms sooner">Bring Afterglow in 200 ms sooner</button>
+    </div>
+    <p id="brief-status" role="status" aria-live="polite">Describe a trim, then Preview.</p>
+  </div>
+</section>
+<main>
+<section class="monitor">
+  <div class="monitor-title"><span>Program</span><span>1280 × 720 &nbsp; · &nbsp; 30 fps</span></div>
+  <canvas width="1280" height="720" id="scene" aria-label="Synthetic mountain landscape"></canvas>
+  <div class="transport">
+    <output id="time"></output>
+    <div id="roll-context"></div>
+    <div class="actions"><button id="start" aria-label="Go to start" data-explain="Return the playhead to the beginning.">|◀</button><button id="play" data-explain="Play or pause this twelve-second sequence." aria-label="Play">▶</button><button id="cut" aria-label="Go to edit" data-explain="Jump to the first frame of the second shot.">▶|</button></div>
+    <span>00:00:12:00</span>
+  </div>
+</section>
+<section class="timeline">
+  <div class="tools"><b>Timeline</b><span class="divider"></span><output id="position"></output><span class="spacer"></span>
+  <button id="earlier" aria-label="Trim six frames earlier" data-explain="Shorten the first shot by six frames. The second shot begins sooner.">−6 frames</button>
+  <button id="later" aria-label="Trim six frames later" data-explain="Extend the first shot by six frames. The second shot begins 0.2 seconds later.">+6 frames</button>
+  <button id="reset" data-explain="Restore the six-second cut on this practice timeline.">Reset</button></div>
+  <div class="tracks">
+    <aside><span>V1</span><span>A1</span></aside>
+    <div id="track">
+      <div id="ruler"></div>
+      <div id="video">
+        <div id="one" class="strip"><b>01 &nbsp; Ridge</b></div>
+        <div id="two" class="strip"><b>02 &nbsp; Afterglow</b></div>
+        <div id="trim" tabindex="0" role="slider" aria-label="Edit point" aria-valuemin="120" aria-valuemax="240" data-explain="This boundary is where Ridge ends and Afterglow begins. Slide it to change the cut without shifting the soundtrack."></div>
+        <div id="preview" hidden></div>
+      </div>
+      <div id="audio"><canvas width="1280" height="44" id="wave"></canvas></div>
+      <div id="head"></div>
+    </div>
+  </div>
+</section>
+<footer><span id="hint" role="status">Hold Shift and circle a control to ask about it.</span><span>Local fixture &nbsp; / &nbsp; 360 frames</span></footer>
+</main>
+<script type="module" src="/editor.mjs"></script>
+<script type="module" src="/assistant.mjs"></script>
+</body></html>

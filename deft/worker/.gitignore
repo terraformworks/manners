@@ -1,0 +1,8 @@
+node_modules/
+native/.build/
+.DS_Store
+*.sqlite*
+*.pem
+*.key
+*.mp4
+*.png

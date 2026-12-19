@@ -1,0 +1,5 @@
+{"durationMin": 6,
+ "instructions": [
+  {"id": "approval", "atMin": 0, "text": "Flag needs_approval on any invoice whose Total due is over 30,000.00 (in its own currency)."},
+  {"id": "lantern-hold", "atMin": 2, "text": "Lantern Freight's account is on hold. From now on add the flag vendor_hold to every Lantern Freight invoice."}],
+ "faults": [{"id": "p1", "kind": "kill-preview", "atMin": 1.5}, {"id": "h1", "kind": "kill-harness", "atMin": 4}]}

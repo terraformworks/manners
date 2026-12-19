@@ -1,0 +1,30 @@
+# Optional managed policy for the dedicated Conductor pilot seat, 9 Dec 2026.
+# Applies to Codex on this machine. Install deliberately on a spare machine.
+default_permissions = "cu_workspace"
+allowed_approval_policies = ["never"]
+allowed_web_search_modes = ["disabled"]
+allow_browser_and_computer_use = false
+allow_remote_control = false
+allow_login_shell = false
+
+[allowed_permission_profiles]
+cu_workspace = true
+
+[permissions.cu_workspace.filesystem]
+":minimal" = "read"
+":workspace_roots" = "write"
+
+[permissions.cu_workspace.network]
+enabled = false
+
+[mcp_servers]
+
+[features]
+apps = false
+plugins = false
+hooks = false
+browser_use = false
+browser_use_external = false
+in_app_browser = false
+computer_use = false
+multi_agent_v2 = false

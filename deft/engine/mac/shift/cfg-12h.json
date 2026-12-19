@@ -1,0 +1,12 @@
+{"durationMin": 720,
+ "instructions": [
+  {"id": "approval", "atMin": 60, "text": "From now on, also add the flag needs_approval to any invoice whose Total due is over 30,000.00 (in its own currency)."},
+  {"id": "lantern-hold", "atMin": 180, "untilMin": 540, "text": "Lantern Freight's account is on hold. From now on add the flag vendor_hold to every Lantern Freight invoice."},
+  {"id": "kestrel-dates", "atMin": 300, "text": "Correction: Kestrel Supply prints its dates day first, as DD/MM/YYYY. Read Kestrel dates that way."},
+  {"id": "lantern-lifted", "atMin": 540, "text": "The hold on Lantern Freight is lifted. Do not add vendor_hold to any invoice from now on."}],
+ "faults": [
+  {"id": "p1", "kind": "kill-preview", "atMin": 90},
+  {"id": "h1", "kind": "kill-harness", "atMin": 150},
+  {"id": "p2", "kind": "kill-preview", "atMin": 400},
+  {"id": "h2", "kind": "kill-harness", "atMin": 480},
+  {"id": "p3", "kind": "kill-preview", "atMin": 650}]}

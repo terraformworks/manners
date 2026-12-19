@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": "fixtures/generate_office_fixtures.py",
+      "sha256": "a006d821ccbcdf8620143d6cde22348792a270768decde0ea281017d7e948bba",
+      "bytes": 25774
+    },
+    {
+      "path": "grader.mjs",
+      "sha256": "33d66b2d5cf13f12a4a4b3833d285c3f6695df6fb03d22b06eaead0c8099fe78",
+      "bytes": 43446
+    },
+    {
+      "path": "model-cli.mjs",
+      "sha256": "c08246df6418e2eca6b3086154ba29c62e742ec5df452178ac5960085e5dc9ef",
+      "bytes": 18016
+    },
+    {
+      "path": "office-driver.py",
+      "sha256": "cc33dc35c3dda93ec1c7cdf6021087c4e81056505a157290acc9fc2f9582c307",
+      "bytes": 92345
+    },
+    {
+      "path": "report.mjs",
+      "sha256": "689bc3093cbbe61d451488c29d56fd82460fdb62bc3a228dc1ed71a1302f32c4",
+      "bytes": 19708
+    },
+    {
+      "path": "run-scoreboard.mjs",
+      "sha256": "eb12a3471bad84051bb14eb1b6de7102f990c115366a28d7550bd602be4fd039",
+      "bytes": 22556
+    },
+    {
+      "path": "tasks.json",
+      "sha256": "aa146b9573c24c61b9005d8472add7886ffb5fe72c39a35b1c28d863ea814bdc",
+      "bytes": 24368
+    },
+    {
+      "path": "web-driver.mjs",
+      "sha256": "aef4b415c1ac5a61bb67b555f77153e432045f45769d4a2192f01c891d9d3868",
+      "bytes": 41356
+    }
+  ],
+  "bundleSha256": "58b89ad91383ecc0f420f2bc6a55709a4e79f9014629292dd37451f95399a739",
+  "generatedBy": "cu-lead",
+  "approvedBy": "claude-opus-5-5-reviewer-135b97e2",
+  "frozenAt": "2026-12-14T20:01:08.489Z",
+  "note": "Pre-run frozen tasks, deterministic pass checks, fixtures generator, and drivers. Zero live model runs prior to freeze."
+}
