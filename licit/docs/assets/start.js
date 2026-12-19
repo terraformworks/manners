@@ -60,12 +60,14 @@ if (typeof module !== 'undefined') {
 if (typeof document !== 'undefined') {
   (function () {
     var $ = function (id) { return document.getElementById(id); };
-    var currentStep = 1;
     var ownerHash = null;
+    var currentStep = null;
     var pollGeneration = 0;
 
     function showStep(n) {
+      var initial = currentStep === null;
       currentStep = n;
+      $('start-over').hidden = n !== 4;
       var steps = document.querySelectorAll('.step');
       for (var i = 0; i < steps.length; i++) {
         steps[i].hidden = Number(steps[i].getAttribute('data-step')) !== n;
@@ -77,8 +79,14 @@ if (typeof document !== 'undefined') {
         if (s === n) { marks[j].setAttribute('aria-current', 'step'); } else { marks[j].removeAttribute('aria-current'); }
       }
       var heading = $('h-' + n);
-      if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
-      if (n === 3) { prepareLaunch(); }
+      if (heading && !initial) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus();
+      }
+      if (n === 3) {
+        $('region-name').textContent = $('region').selectedOptions[0].textContent;
+        prepareLaunch();
+      }
     }
 
     function cryptoReady() {
@@ -163,7 +171,7 @@ if (typeof document !== 'undefined') {
       function again() {
         if (!slowShown && Date.now() - started > GIVE_UP_MS) {
           slowShown = true;
-          setStatus('It is taking longer than it should. In AWS, open EC2 → your instance → Monitor → Get system log, or delete the stack and try again.');
+          setStatus('It is taking longer than it should. In AWS, open EC2 → your instance → Monitor → Get system log, to check the installation progress.');
         }
         setTimeout(tick, POLL_MS);
       }
@@ -200,7 +208,7 @@ if (typeof document !== 'undefined') {
       var token = null;
       try { token = sessionStorage.getItem(TOKEN_KEY); } catch (e) { token = null; }
       if (!token) {
-        setStatus('This tab lost its token, so the link cannot be made. Delete the stack named licit in AWS and start over.');
+        setStatus('This tab lost its one-time code. Use the original setup tab if it is still open.');
         return;
       }
       var base = text.replace(/\/$/, '');
@@ -208,10 +216,9 @@ if (typeof document !== 'undefined') {
     }
 
     function startOver() {
-      var ok = window.confirm('Start over? A new token would not match a stack that was already created. If you already pressed Create stack in AWS, delete the stack named licit there first.');
+      var ok = window.confirm('Discard this tab’s one-time code? You will lose the link to claim a stack you already created. This does not delete any AWS resources.');
       if (!ok) { return; }
-      stopPolling();
-      try { sessionStorage.clear(); } catch (e) { /* nothing to clear */ }
+      try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) { /* storage unavailable */ }
       ownerHash = null;
       $('console-url').value = '';
       onUrlInput();
@@ -222,6 +229,11 @@ if (typeof document !== 'undefined') {
     $('back-2').addEventListener('click', function () { showStep(1); });
     $('next-2').addEventListener('click', function () { showStep(3); });
     $('back-3').addEventListener('click', function () { showStep(2); });
+    $('back-4').addEventListener('click', function () {
+      $('console-url').value = '';
+      onUrlInput();
+      showStep(3);
+    });
     $('launch').addEventListener('click', function () {
       if (PAUSED) { var e = $('launch-error'); e.textContent = PAUSED_TEXT; e.hidden = false; return; }
       launch();
@@ -232,5 +244,6 @@ if (typeof document !== 'undefined') {
     $('start-over').addEventListener('click', startOver);
 
     showStep(1);
+    if (typeof createGateway === 'function') createGateway($('gateway-model'));
   })();
 }

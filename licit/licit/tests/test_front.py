@@ -1056,6 +1056,55 @@ class FrontEndToEndTest(unittest.TestCase):
         )
         self.assertIsNotNone(app)
 
+    def test_device_block_filters_direct_mcp_and_prevents_inflight_release(self) -> None:
+        self.store.put_connections("broker", {"connections": [_github_description(), _github_description(name="other")]})
+        self.store.add_person("alice")
+        for connection in ("github", "other"):
+            self.store.set_grant("alice", connection, Grant(
+                principal="alice", provider=connection, workspace="org", resources=frozenset({"org/r"})
+            ))
+        caller = Caller(kind="device", key=self._pair_and_approve(PrivateKey.generate(), "alice", "laptop"))
+        grant = self.store.grant("alice", "github")
+
+        def read(name="github_repo_read", checkpoint=lambda _: None):
+            return self.gateway.handle(caller, _mcp_body("tools/call", rpc_id=1,
+                                       params={"name": name, "arguments": {"repo": "org/r"}}),
+                                       _mcp_headers("tools/call", tool_name=name), checkpoint=checkpoint)
+
+        def block(value):
+            with LicitStore(self.db_path, clock=self.clock) as console:
+                console.set_device_block("alice", "laptop", "github", blocked=value)
+
+        def interrupt(stage):
+            if stage == "before_broker":
+                block(True)
+
+        self.assertIn("error", read(checkpoint=interrupt))
+        self.assertEqual(read()["error"], read("unknown_repo_read")["error"])
+        self.assertFalse(self.link.frames)
+        listed = self.gateway.handle(caller, _mcp_body("tools/list", rpc_id=2), _mcp_headers("tools/list"))
+        self.assertEqual([tool["name"] for tool in listed["result"]["tools"]], ["other_repo_read"])
+        self.assertIn("result", read("other_repo_read"))
+        with LicitStore(self.db_path, clock=self.clock) as reopened:
+            self.assertEqual(reopened.gates("alice", "laptop").blocked_providers, {"github"})
+        block(False)
+
+        def restore_during_call(stage):
+            if stage == "before_release":
+                block(True)
+                block(False)
+
+        self.assertIn("error", read(checkpoint=restore_during_call))
+        self.assertIn("result", read())
+        self.assertEqual(self.store.grant("alice", "github"), grant)
+        block(True)
+        self.store.revoke_grant("alice", "github")
+        with self.assertRaises(Denied):
+            block(False)
+        self.assertIsNone(self.store.grant("alice", "github"))
+        self.store.set_grant("alice", "github", grant[0])
+        self.assertIn("error", read())
+
     # F-02 (all three required tests): direct SQLite transactions, monotonic grant versions, concurrent admin writes.
     def test_13_f02_direct_sqlite_release_monotonic_versions_and_concurrent_admin(self) -> None:
         self.store.put_connections("broker", {"connections": [_github_description()]})

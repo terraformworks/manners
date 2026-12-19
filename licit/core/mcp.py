@@ -411,11 +411,13 @@ class Gateway:
         self.require_headers = require_headers
         self._unmapped_reason = unmapped_reason
 
-    def _tools_for_principal(self, principal: str) -> list[dict[str, Any]]:
+    def _tools_for_caller(self, gen: GateSnapshot) -> list[dict[str, Any]]:
         entries = self.catalog.operations
         grants: dict[str, Grant] = {}
         for provider in sorted({entry.provider for entry in entries.values()}):
-            grant_info = self.control.grant(principal, provider)
+            if provider in gen.blocked_providers:
+                continue
+            grant_info = self.control.grant(gen.principal, provider)
             if grant_info is not None:
                 grants[provider] = grant_info[0]
         # List only what the caller can call: a granted provider, and the
@@ -590,7 +592,7 @@ class Gateway:
             if method == "tools/call":
                 result = self._handle_tool_call(principal, binding, gen, params, checkpoint)
             elif method == "tools/list":
-                tools = self._tools_for_principal(principal)
+                tools = self._tools_for_caller(gen)
                 if _is_compact_profile(meta):
                     tools = [tfw_tool_schema()] if tools else []
                 self.control.receipt(
@@ -720,7 +722,7 @@ class Gateway:
                 }
             )
 
-        caller_tools = self._tools_for_principal(principal)
+        caller_tools = self._tools_for_caller(gen)
         try:
             parsed = parse_command(arguments["command"], caller_tools)
         except CommandError as exc:
@@ -742,6 +744,7 @@ class Gateway:
                 if (
                     matched_entry is not None
                     and not matched_entry.operation.effect
+                    and matched_entry.provider not in gen.blocked_providers
                     and self.control.grant(principal, matched_entry.provider) is not None
                 ):
                     resolved_provider = matched_entry.provider
@@ -777,6 +780,7 @@ class Gateway:
             if (
                 forbid_entry is not None
                 and not forbid_entry.operation.effect
+                and forbid_entry.provider not in gen.blocked_providers
                 and self.control.grant(principal, forbid_entry.provider) is not None
             ):
                 forbid_provider = forbid_entry.provider
@@ -817,7 +821,7 @@ class Gateway:
         checkpoint: Callable[[str], None],
     ) -> dict[str, Any]:
         entry = self.catalog.entry(name)
-        if entry is None or entry.operation.effect:
+        if entry is None or entry.operation.effect or entry.provider in gen.blocked_providers:
             self.control.receipt(
                 principal=principal,
                 binding=binding,

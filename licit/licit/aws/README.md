@@ -16,7 +16,7 @@ Nothing is created until you press Create.
 ## What the stack creates, and why
 | Piece | Why |
 |---|---|
-| One EC2 server (`t4g.small`, arm64, Amazon Linux 2023) | Runs Licit: console, front, broker, relay. Each runs as its own OS user. |
+| One EC2 server (`t4g.small`, arm64, Amazon Linux 2023) | Runs the console, front, broker and relay. |
 | 20 GB encrypted gp3 disk | Holds the code, the safes and the activity log. |
 | Its own VPC (`10.42.0.0/16`), an internet gateway, one route table and two public subnets in two availability zones | Licit's own small network, so it never depends on your default VPC and the create page asks no network questions. The server sits in the first subnet. It has a public address only so it can download its release and updates; nothing can connect in to it from the internet. The private link needs two zones. |
 | API Gateway HTTP API (one `$default` route, one integration) | The HTTPS address for the console. It adds a secret header (`x-licit-edge`) to every request; the console refuses requests without it. It forwards every path, query, method, header and body unchanged. |
@@ -85,8 +85,8 @@ interfaces.
 ## Honest limits
 - A pasted key travels browser → HTTPS → console → intake → safe. It passes through the console's memory. It is never stored outside the safe, never logged, never sent to the front.
 - Sign-in is email and password, not passkeys.
-- Read-only tools only. No writes.
-- One server, one region. The same box runs every process, as separate OS users.
+- The built-in GitHub and Linear tools are read-only. Remote MCP connections start with commands the server marks as read-only. **Allow all** can enable writes without asking again. Switching back cannot undo changes.
+- One server, one region. The front and console share a system user. The broker and relay each have their own.
 - No port on the server is open to the internet. Traffic between the HTTPS address and the server is plain HTTP inside your own private network (VPC); only the VPC link's security group may open port 8080. Anyone who can change your VPC, security groups or API Gateway in your AWS account could change that.
 - The edge secret is not hidden from people in your own AWS account: anyone who can read the stack's id or the server's user data can work it out.
 - The server needs the internet to install: GitHub for the code, the Amazon Linux mirrors for Python and PyPI for `cryptography`.

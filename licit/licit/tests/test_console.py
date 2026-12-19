@@ -371,6 +371,54 @@ class DevConsoleTests(ConsoleTest):
         self.assertEqual(m.req("POST", "/api/agents/founder-one/x/stop")[0], 403)
         self.assertEqual(f.ok("GET", "/api/install")["login_command"], f"licit login --url {self.cfg.public_origin}")
 
+    def test_first_read_is_personal_and_only_suggests_valid_repositories(self):
+        f = self.claimed()
+        m = self.member(f)
+        path = "/api/first-read"
+        empty = {"connections": [], "devices": [], "recent": []}
+        self.assertEqual(self.client().req("GET", path)[0], 401)
+        self.assertEqual(m.ok("GET", path), empty)
+        _, code = devices.start_pairing(self.store, b"\x09" * 32, "dev")
+        m.ok("POST", "/api/pairings/approve", {"code": code, "name": "dev"})
+        tool = m.ok("POST", "/api/tools", {"connector": "github", "name": "work", "scope": "private",
+                                           "workspace": "acme", "resources": [
+                                               "site", "wrong/repo", "a b", "x|y", "acme/..", "acme/app"]})
+        result = m.ok("GET", path)
+        self.assertEqual(result["connections"], [{"id": tool["id"], "name": "work", "scope": "private",
+                                                   "key_set": False, "ready": False,
+                                                   "repos": ["acme/app", "acme/site"]}])
+        self.assertEqual(result["devices"], [{"name": "dev", "active": True, "blocked": []}])
+        self.assertEqual(f.ok("GET", path), empty)
+        m.ok("POST", "/api/agents/mem/dev/access", {"connection": tool["id"], "blocked": True})
+        m.ok("POST", "/api/agents/mem/dev/stop")
+        self.assertEqual(m.ok("GET", path)["devices"], [
+            {"name": "dev", "active": False, "blocked": [tool["id"]]}])
+        self.assertEqual(f.ok("GET", path), empty)
+
+    def test_connection_blocks_belong_to_the_device_owner(self):
+        founder = self.claimed()
+        member = self.member(founder)
+        _, code = devices.start_pairing(self.store, b"\x08" * 32, "laptop")
+        member.ok("POST", "/api/pairings/approve", {"code": code, "name": "laptop"})
+        member.ok("POST", "/api/tools", {"connector": "github", "name": "mine", "scope": "private",
+                                          "workspace": "acme", "resources": ["test"]})
+        path = "/api/agents/mem/laptop/access"
+        connection = private_connection_id("mine", "mem")
+        data = {"connection": connection, "blocked": True}
+        self.assertEqual(founder.req("GET", path)[0], 403)
+        self.assertEqual(founder.req("POST", path, data)[0], 403)
+        self.assertEqual(member.req("POST", path, data, headers={"x-licit-csrf": ""})[0], 403)
+        self.assertEqual(member.req("POST", path, dict(data, blocked="false"))[0], 400)
+        self.assertEqual(member.req("POST", path, dict(data, connection="missing"))[0], 404)
+        self.assertEqual(member.req("GET", "/api/agents/mem/missing/access")[0], 404)
+        self.assertFalse(member.ok("GET", path)["connections"][0]["blocked"])
+        member.ok("POST", path, data)
+        member.ok("POST", path, data)
+        self.assertTrue(member.ok("GET", path)["connections"][0]["blocked"])
+        self.assertNotIn("mine", json.dumps(founder.ok("GET", "/api/activity")))
+        self.assertEqual(sum(item["outcome"] == "Blocked on device"
+                             for item in member.ok("GET", "/api/activity")["items"]), 1)
+
     def test_proxy_passes_bytes_and_headers(self):
         c = self.client()
         body = b'{"jsonrpc":"2.0","id":1,"method":"tools/list"}'

@@ -1,0 +1,69 @@
+/* The diagram and its projected gateway use one geometric centre. */
+#night .verse.wiring-copy{left:var(--g);top:49%;width:30.5%}
+#night .wiring-copy h2{font-size:min(7.18vw,13.4svh);line-height:.98;margin:0 0 .39em -.04em;letter-spacing:-.043em;font-weight:555}
+#connection-head .last-word{display:block;color:var(--tone);font:inherit;letter-spacing:inherit}
+#connection-copy{font-size:clamp(18px,min(1.78vw,3.16svh),40px);letter-spacing:-.029em;line-height:1.24;max-width:17.8em;text-wrap:pretty}
+#night .compare-link{display:inline-flex;align-items:center;gap:.62em;line-height:1.2;padding:.7em 0;font-weight:550;color:var(--tone);margin-top:1.48em;letter-spacing:-.018em}
+.compare-link span{border-bottom:1px solid #96d0ff75;padding:.24em .08em}
+.compare-link svg{width:1.22em;transition:transform .38s ease}
+.compare-link:hover svg,.compare-link[aria-pressed=true] svg{transform:rotate(180deg)}
+
+/* Only the labels are DOM elements. All routes live in the main particle cloud. */
+#explainers{z-index:2}
+#connections{inset:12.5% var(--g) 12.5% 36.4%;display:block}
+.network{position:absolute;inset:0;isolation:isolate;--glyph:min(3.3vw,6svh);--port-x:.191;--port-y:.117}
+.hub{position:absolute;width:min(18.2vw,31svh);aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;pointer-events:none}
+.hub span{position:absolute;top:109%;left:0;width:100%;text-align:center;font-size:clamp(17px,min(1.53vw,2.8svh),35px);font-weight:595;letter-spacing:-.04em;color:var(--milk)}
+.terminal{position:absolute;display:grid;justify-items:center;translate:-50% -50%;text-align:center;will-change:transform}
+.terminal i{display:grid;place-items:center;width:var(--glyph);height:var(--glyph);color:#fffdf2}
+.terminal svg{width:85%;height:85%;fill:currentColor;overflow:visible}
+.terminal span{position:absolute;top:50%;translate:0 -50%;white-space:nowrap;font-size:clamp(14px,min(1.26vw,2.25svh),27px);line-height:1.16;letter-spacing:-.02em;font-weight:490;color:#e1e7ef}
+.services .terminal span{right:calc(100% + .63em)}
+.agents .terminal span{left:calc(100% + .63em)}
+.terminal.claudecode svg{color:#ff9264;scale:1.11}
+.terminal.linear svg{color:#aaa8fe}
+.terminal.codex svg{color:#92cdff}
+.terminal.figma svg{scale:1}
+.terminal.cursor svg{scale:.95}
+.terminal.stripe svg{color:#a79aff;scale:.95}
+.terminal.notion svg{scale:.94}
+.terminal.googlegemini svg{color:#86c3fd}
+.terminal.opencode svg{scale:.87;color:#dadde4}
+@media(max-width:1080px) and (orientation:landscape){
+ .network{--port-x:.20}
+ .terminal span{font-size:max(11px,1.39vw)}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #night .wiring-copy h2{font-size:min(7vw,13.3svh)}
+ #night .wiring-copy p{font-size:clamp(13px,3.92svh,22px)}
+ #night .compare-link{margin-top:.54em;font-size:clamp(12px,3.32svh,19px)}
+ #connections{inset:16.5% 2.2% 15% 35%}
+ .network{--glyph:7svh;--port-y:.095;--port-x:.216}
+ .terminal span{font-size:clamp(11px,2.72svh,18px)}
+ .hub span{font-size:clamp(13px,3.4svh,19px)}
+}
+@media(max-aspect-ratio:9/10),(max-width:650px) and (orientation:portrait){
+ #night .verse.wiring-copy{top:70%;left:7%;width:86%}
+ #night .wiring-copy h2{font-size:min(10.3vw,6.25svh);margin:0 0 .33em -.025em}
+ #connection-head .last-word{display:inline}
+ #night .wiring-copy p{font-size:clamp(16px,2.23svh,29px);max-width:26em}
+ #night .compare-link{margin-top:.59em}
+ #connections{inset:12% 1.8% 49%}
+ .network{--glyph:min(7vw,3.85svh);--port-x:.129;--port-y:.087}
+ #connections .terminal span{top:calc(100% + .26em);right:auto;left:50%;translate:-50% 0;font-size:clamp(10px,2.84vw,18px)}
+ .hub{width:min(29vw,17.3svh)}
+ .hub span{font-size:clamp(14px,3.6vw,24px)}
+}
+@media(max-height:650px) and (orientation:portrait){
+ #connections{inset:14% 2% 49%}
+ #night .verse.wiring-copy{top:71%}
+ .network{--glyph:3.5svh}
+ #night .compare-link{padding:.3em 0}
+}
+@media(prefers-reduced-motion:reduce){.compare-link svg{transition:none}}
+
+@media(max-height:520px) and (orientation:landscape){.network{--glyph:6.6svh}}
+@media(min-width:651px) and (min-aspect-ratio:9/10) and (max-aspect-ratio:11/10){
+ .network{--port-x:.206}
+ .terminal span{font-size:clamp(11px,1.4vw,18px)}
+}

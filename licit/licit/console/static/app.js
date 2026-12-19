@@ -60,6 +60,10 @@
     });
     return b;
   }
+  function cmdRow(label, text) {
+    return el('div', { class: 'step' }, el('div', { text: label }),
+      el('div', { class: 'row' }, el('pre', { class: 'cmd', text: text || '' }), copyBtn(function () { return text || ''; })));
+  }
   function fmtTime(s) {
     if (!s) return '';
     var d = new Date(s);
@@ -219,7 +223,7 @@
     }
     var me = el('button', { type: 'button', text: 'Just me' }, el('span', { class: 'sub', text: 'Your own tools and your own agents.' }));
     var team = el('button', { type: 'button', text: 'A team' }, el('span', { class: 'sub', text: 'Share tools. Invite teammates.' }));
-    me.addEventListener('click', function () { send({ mode: 'individual', name: null, founder: true }, '#/tools', me); });
+    me.addEventListener('click', function () { send({ mode: 'individual', name: null, founder: true }, '#/start', me); });
     team.addEventListener('click', function () { teamForm.hidden = false; tname.input.focus(); });
     teamForm.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -267,8 +271,8 @@
   function screenInvite() {
     var done = el('button', { type: 'button', class: 'primary', text: 'Done' });
     var skip = el('button', { type: 'button', text: 'Skip for now' });
-    done.addEventListener('click', function () { go('#/tools'); });
-    skip.addEventListener('click', function () { go('#/tools'); });
+    done.addEventListener('click', function () { go('#/start'); });
+    skip.addEventListener('click', function () { go('#/start'); });
     show(el('div', { class: 'narrow' }, el('h1', { text: 'Add teammates' }),
       el('p', { class: 'muted', text: 'Each teammate gets a link to join. You can do this later on the People page.' }),
       inviteBox(), el('p', {}, done, ' ', skip)));
@@ -279,7 +283,7 @@
   function isBoss() { return S.me && (S.me.role === 'founder' || S.me.role === 'admin'); }
   function isTeam() { return S.me && S.me.org && S.me.org.mode === 'team'; }
   function screenHome(path) {
-    var tabs = [['/tools', 'Tools'], ['/agents', 'Agents'], ['/activity', 'Activity']];
+    var tabs = [['/start', 'First request'], ['/tools', 'Tools'], ['/agents', 'Agents'], ['/activity', 'Activity']];
     if (isTeam() && isBoss()) tabs.push(['/people', 'People']);
     var cur = tabs.some(function (t) { return t[0] === path; }) ? path : '/tools';
     var nav = el('nav', { class: 'tabs', 'aria-label': 'Sections' });
@@ -290,11 +294,117 @@
     });
     var body = el('div', {});
     show(nav, body);
-    var fn = { '/tools': tabTools, '/agents': tabAgents, '/activity': tabActivity, '/people': tabPeople }[cur];
+    var fn = { '/start': tabFirstRead, '/tools': tabTools, '/agents': tabAgents, '/activity': tabActivity, '/people': tabPeople }[cur];
     fn(body);
   }
   function loadError(body, e) { body.replaceChildren(el('p', { class: 'msg err', role: 'alert', text: e.message })); }
   function reload() { render(); }
+
+  // Walk a new owner through a real read. Only the paired CLI calls GitHub.
+  function tabFirstRead(body) {
+    var picked = { connection: '', device: '', repo: '' };
+    var feedback = msgBox();
+    var panel = el('section', { class: 'first-panel' });
+    var progress = el('ol', { class: 'progress', 'aria-label': 'Setup progress' });
+    var toolsLink = function () { return el('a', { href: '#/tools', text: 'Open Tools' }); };
+    var agentsLink = function () { return el('a', { href: '#/agents', text: 'Manage agents' }); };
+    body.replaceChildren(el('div', { class: 'first-read' },
+      el('h1', { text: 'Your first request' }),
+      el('p', { class: 'muted' }, 'Read one GitHub issue from a paired device. Using another tool? ', toolsLink(), '.'),
+      progress, panel, feedback));
+
+    function stage(index, title) {
+      progress.replaceChildren();
+      ['GitHub', 'Device', 'Read', 'Verify'].forEach(function (label, i) {
+        var item = el('li', { class: i < index ? 'done' : '', text: (i < index ? '✓ ' : (i + 1) + '  ') + label });
+        if (i === index) item.setAttribute('aria-current', 'step');
+        progress.appendChild(item);
+      });
+      panel.replaceChildren(el('h2', { text: title }));
+    }
+
+    function renderGuide(data, inst, before) {
+      clear(feedback);
+      if (!data.connections.length) {
+        stage(0, 'Connect GitHub');
+        var form = builtinForm({ id: 'builtin:github', first: true }, function () { go('#/tools'); });
+        panel.append(el('p', { text: 'Choose a repository with issues enabled. Use a read-only key for a test repository.' }), form);
+        return;
+      }
+      var tools = data.connections;
+      var tool = tools.find(function (t) { return t.id === picked.connection; }) ||
+        tools.find(function (t) { return t.key_set && t.repos.length; }) || tools[0];
+      picked.connection = tool.id;
+      function choose(label, fieldName, options) {
+        var f = selectField(label, options);
+        f.input.value = picked[fieldName];
+        f.input.addEventListener('change', function () {
+          picked[fieldName] = f.input.value;
+          renderGuide(data, inst);
+        });
+        return f.wrap;
+      }
+      var chooser = choose('Connection', 'connection', tools.map(function (t) {
+        return [t.id, t.name + ' · ' + (t.scope === 'private' ? 'Private' : 'Shared')];
+      }));
+      if (!tool.key_set || !tool.repos.length) {
+        stage(0, 'Finish connecting GitHub');
+        panel.append(chooser, el('p', {}, tool.key_set ?
+          'No valid repositories match the GitHub owner on this connection. ' : 'This connection needs a GitHub key. ',
+          toolsLink(), ' to review it.'));
+        return;
+      }
+      if (!data.devices.length) {
+        stage(1, 'Pair your device');
+        panel.append(el('p', { text: 'On the computer where your agent runs, use Node 20 or newer.' }),
+          cmdRow('Install the CLI', inst.install_command), cmdRow('Request a pairing code', inst.login_command),
+          approveBox([]));
+        return;
+      }
+      var device = data.devices.find(function (d) { return d.name === picked.device; }) ||
+        data.devices.find(function (d) { return d.active && !d.blocked.includes(tool.id); }) || data.devices[0];
+      picked.device = device.name;
+      if (!tool.repos.includes(picked.repo)) picked.repo = tool.repos[0];
+      var inputs = el('div', { class: 'first-inputs' },
+        choose('Device', 'device', data.devices.map(function (d) { return [d.name, d.name]; })),
+        chooser, choose('Repository', 'repo', tool.repos.map(function (r) { return [r, r]; })));
+      var receipt = data.recent.find(function (r) { return r.device === device.name && r.connection === tool.id; });
+      var success = before !== undefined && receipt && receipt.id > before;
+      stage(success ? 3 : 2, success ? 'Read confirmed' : 'List one open issue');
+      panel.appendChild(inputs);
+      if (!device.active || device.blocked.includes(tool.id)) {
+        stage(2, 'Access is off');
+        panel.append(inputs, el('p', {}, device.active ? 'This connection is blocked on this device. ' : 'This device is stopped. ',
+          'Choose a different device or review its permissions. ', agentsLink(), '.'));
+        return;
+      }
+      var check = el('button', { class: 'primary', type: 'button', text: tool.ready ? 'Check activity' : 'Refresh connection' });
+      check.addEventListener('click', function () {
+        busy(check, true);
+        api('GET', '/api/first-read').then(function (fresh) {
+          if (!panel.contains(check)) return;
+          renderGuide(fresh, inst, tool.ready ? (receipt ? receipt.id : 0) : undefined);
+        }).catch(function (e) { fail(feedback, e); busy(check, false); });
+      });
+      if (!tool.ready) {
+        panel.append(el('p', { text: 'Waiting for GitHub commands. New connections can take up to 15 seconds to appear.' }), check);
+        return;
+      }
+      var cmd = 'licit ' + tool.id + ' issues list ' + picked.repo + ' --limit 1 --fields issues.number,issues.title';
+      panel.append(cmdRow('Run on ' + device.name + ' in a terminal', cmd),
+        el('p', { class: 'small muted', text: 'An empty list is a successful read if there are no open issues.' }),
+        el('div', { class: 'first-actions' }, check, el('a', { href: '#/activity', text: 'View activity' }), agentsLink()));
+      if (success) {
+        note(feedback, 'Licit recorded a new issue list read from ' + device.name + ' through ' + tool.name + ' at ' + fmtTime(receipt.time) +
+          '. Activity leaves out repository names and issue text.');
+      } else if (before !== undefined) {
+        feedback.textContent = 'No new successful issue list read from this device in recent activity. Run the command and check again.';
+      }
+    }
+    Promise.all([api('GET', '/api/first-read'), api('GET', '/api/install')]).then(function (r) {
+      renderGuide(r[0], r[1]);
+    }).catch(function (e) { fail(feedback, e); });
+  }
 
   // ----- Tools -----
   function tabTools(body) {
@@ -335,23 +445,31 @@
       api('DELETE', '/api/tools/' + enc(t.id || t.name)).then(reload, function (e) { fail(err, e); busy(del, false); });
     });
     actions.appendChild(del);
-    var agentName = (t.id && t.id !== t.name) ? el('p', { class: 'small muted', text: 'Your agents call it ' + t.id + '.' }) : null;
+    var agentName = t.id || t.name;
+    var guide = agentName !== t.name ? el('p', { class: 'small muted', text: 'Your agents call it ' + agentName + '.' }) : null;
+    if (t.granted && (isMcp || t.key_set)) {
+      guide = el('details', { class: 'command-guide' },
+        el('summary', { text: 'Use with an agent' }),
+        cmdRow('On a paired device, list commands for this connection.', 'licit ' + agentName),
+        el('p', { class: 'small' }, el('a', { href: '#/agents', text: 'Pair a device' }), ' or ',
+          el('a', { href: '#/activity', text: 'check recent activity' }), '.'));
+    }
     var allowArea = null;
     if (isMcp) {
       var all = t.allow === 'all';
       var btn = el('button', { type: 'button', class: 'small', text: all ? 'Read-only again' : 'Allow all' });
       var line;
-      if (all) line = 'All commands allowed';
-      else if (t.held > 0) line = t.held + ' more ' + (t.held === 1 ? 'is' : 'are') + ' switched off because ' + (t.held === 1 ? 'it' : 'they') + ' can change things';
+      if (all) line = 'All commands allowed. Agents can change data without asking again.';
+      else if (t.held > 0) line = t.held + ' ' + (t.held === 1 ? 'command is' : 'commands are') + ' unavailable in read-only mode.';
       else line = null;
       btn.addEventListener('click', function () {
-        if (!all && !window.confirm('Agents will be able to use every command of this tool, including ones that change things.')) return;
+        if (!all && !window.confirm('Allow all commands on ' + t.name + '? Agents with access may change or delete data without further approval. Stopping an agent cannot undo a change.')) return;
         clear(err); busy(btn, true);
         api('POST', '/api/tools/' + enc(t.id || t.name) + '/allow', { allow: all ? 'read' : 'all' }).then(reload, function (e) { fail(err, e); busy(btn, false); });
       });
       if (line || all) allowArea = el('div', { class: 'row allowrow' }, el('span', { class: 'small', text: line }), btn);
     }
-    return el('div', { class: 'card' }, el('div', { class: 'row' }, el('h3', { text: t.name }), actions), tags, allowArea, agentName, keyArea, err);
+    return el('div', { class: 'card' }, el('div', { class: 'row' }, el('h3', { text: t.name }), actions), tags, allowArea, guide, keyArea, err);
   }
   function keyForm(name, err) {
     var key = field('Key', { type: 'password', autocomplete: 'off', required: true });
@@ -470,9 +588,12 @@
     var err = msgBox();
     var name = field('Name', { type: 'text', required: true, pattern: '[a-z0-9]+', value: cleanName(item.suggested_name || connector) }, '(lowercase letters and digits)');
     var scope = scopeField();
-    var ws = field('Workspace', { type: 'text', required: true }, '(the GitHub owner, or your Linear workspace)');
-    var repos = field('Repos or teams', { type: 'text', placeholder: 'for example: acme/app, acme/docs' }, '(separate with commas)');
-    var key = field('Key', { type: 'password', autocomplete: 'off' }, '(stays in the safe; never shown again)');
+    if (item.first) scope.input.value = 'private';
+    var github = connector === 'github';
+    var ws = field(github ? 'GitHub owner' : 'Linear workspace ID', { type: 'text', required: true });
+    var repos = field(github ? 'Repositories' : 'Team IDs', { type: 'text', required: true,
+      placeholder: github ? 'acme/app, acme/docs' : '' }, '(separate with commas)');
+    var key = field('Key', { type: 'password', autocomplete: 'off', required: !!item.first }, '(saved in the vault)');
     var btn = el('button', { type: 'submit', class: 'primary', text: 'Connect' });
     var cancel = el('button', { type: 'button', text: 'Cancel' });
     cancel.addEventListener('click', onClose);
@@ -557,7 +678,7 @@
 
     var allowId = 'f' + (++uid);
     var allowBox = el('input', { type: 'checkbox', id: allowId });
-    var allowRow = el('div', { class: 'choice' }, el('label', { for: allowId }, allowBox, 'Let agents use every command, including ones that change things'));
+    var allowRow = el('div', { class: 'choice' }, el('label', { for: allowId }, allowBox, 'Allow all commands, including changes and deletions without further approval'));
     var btn = el('button', { type: 'submit', class: 'primary', text: 'Connect' });
     var cancel = el('button', { type: 'button', text: 'Cancel' });
     cancel.addEventListener('click', onClose);
@@ -620,23 +741,23 @@
       var steps = [
         ['1. Install the licit command on the computer where the agent runs. It needs Node 20 or newer.', inst.install_command],
         ['2. Sign this computer in. You will see a code. Approve it below.', inst.login_command],
-        ['3. Tell your agent. Paste this line into its instructions (CLAUDE.md, AGENTS.md, Cursor rules, or the system prompt). It works in any agent that can run commands.', rule]];
+        ['3. Check the connection. If the list is empty, add a connection under Tools.', 'licit tools'],
+        ['4. Give your agent these instructions (CLAUDE.md, AGENTS.md, Cursor rules, or the system prompt).', rule]];
       var how = el('div', { class: 'card' }, el('h3', { text: 'Connect an agent' }));
-      function cmdRow(label, text) {
-        return el('div', { class: 'step' }, el('div', { text: label }),
-          el('div', { class: 'row' }, el('pre', { class: 'cmd', text: text || '' }), copyBtn(function () { return text || ''; })));
-      }
       steps.forEach(function (s) { how.appendChild(cmdRow(s[0], s[1])); });
       var mcpJson = JSON.stringify({ mcpServers: { licit: { command: 'licit', args: ['mcp'] } } }, null, 2);
       var mcp = el('div', { class: 'card' }, el('h3', { text: 'For apps that only take MCP servers' }),
-        el('p', { class: 'muted', text: 'The same licit command is also an MCP server. Do steps 1 and 2 first, then add it to the app. It gives the app one tool, called licit.' }));
+        el('p', { class: 'muted', text: 'After steps 1 to 3, add Licit as an MCP server. It gives the app one tool, called licit.' }));
       mcp.appendChild(cmdRow('Any app with an MCP settings file (Cursor, Claude Desktop, Windsurf and others). Add this server:', mcpJson));
       mcp.appendChild(cmdRow('Claude Code:', inst.mcp_add_command));
       mcp.appendChild(cmdRow('Codex:', 'codex mcp add licit -- licit mcp'));
       how = el('div', {}, how, mcp);
-      body.replaceChildren(how, el('h2', { text: 'Waiting for approval' }), approveBox(a.pending || []), el('h2', { text: 'Your agents' }));
-      if (!a.agents.length) body.appendChild(el('p', { class: 'muted', text: 'No agents yet.' }));
-      a.agents.forEach(function (g) { body.appendChild(agentCard(g)); });
+      body.replaceChildren();
+      if (a.agents.length) {
+        body.appendChild(el('h2', { class: 'first', text: isBoss() && isTeam() ? 'Team agents' : 'Your agents' }));
+        a.agents.forEach(function (g) { body.appendChild(agentCard(g)); });
+      }
+      body.append(how, el('h2', { text: 'Waiting for approval' }), approveBox(a.pending || []));
     }).catch(function (e) { loadError(body, e); });
   }
   function approveBox(pending) {
@@ -670,7 +791,56 @@
     });
     var sub = (isTeam() ? g.person + ' · ' : '') + 'added ' + fmtTime(g.created) + ' · ' + (g.last_seen ? 'last seen ' + fmtTime(g.last_seen) : 'not seen yet');
     return el('div', { class: 'card' }, el('div', { class: 'row' }, el('h3', { text: g.name }), el('span', {}, tag(active ? 'Active' : 'Stopped', active ? 'ok' : 'bad'), ' ', btn)),
-      el('p', { class: 'small muted', text: sub }), err);
+      el('p', { class: 'small muted', text: sub }), g.person === S.me.person ? accessPanel(g) : null, err);
+  }
+
+  function accessPanel(g) {
+    var path = '/api/agents/' + enc(g.person) + '/' + enc(g.name) + '/access';
+    var list = el('div', {}), status = el('p', { class: 'small', role: 'status' });
+    var panel = el('details', { class: 'command-guide' },
+      el('summary', { text: 'Connection access' }),
+      el('p', { class: 'small muted', text: 'This device inherits your current and future connections. A block applies only here and survives Stop and Resume.' }),
+      g.state === 'stopped' ? el('p', { text: 'All calls are stopped. These settings apply when the device resumes.' }) : null,
+      list, status);
+    var working = false;
+    function showAccess(response, changedId) {
+      list.replaceChildren();
+      if (!response.connections.length) {
+        list.appendChild(el('p', {}, 'No connections yet. ', el('a', { href: '#/tools', text: 'Open Tools' })));
+      }
+      response.connections.forEach(function (item) {
+        var action = item.blocked ? 'Remove block' : 'Block';
+        var button = el('button', { type: 'button', class: 'small',
+          text: action, 'aria-label': action + ' · ' + item.name + ' · ' + g.name });
+        var resources = item.resources.join(', ');
+        var label = el('div', {}, el('strong', { text: item.name }), ' ',
+          tag(item.blocked ? 'Blocked' : 'Inherited', item.blocked ? 'bad' : ''),
+          el('p', { class: 'small muted', text: resources === 'all' ? 'Connection permissions apply' : resources }));
+        list.appendChild(el('div', { class: 'access-row' }, label, button));
+        if (item.id === changedId) button.focus();
+        button.addEventListener('click', function () {
+          if (working) return;
+          if (item.blocked && !window.confirm('Remove the block on ' + item.name + ' for ' + g.name + '? This restores your current permissions on that connection.')) return;
+          working = true;
+          busy(button, true);
+          status.textContent = 'Saving…';
+          api('POST', path, { connection: item.id, blocked: !item.blocked }).then(function (updated) {
+            showAccess(updated, item.id);
+            status.textContent = item.name + (item.blocked ? ' block removed.' : ' blocked on this device.');
+          }, function (e) { busy(button, false); status.textContent = e.message; })
+          .finally(function () { working = false; });
+        });
+      });
+    }
+    panel.addEventListener('toggle', function () {
+      if (!panel.open || working) return;
+      working = true;
+      list.replaceChildren();
+      status.textContent = 'Loading…';
+      api('GET', path).then(function (response) { showAccess(response); status.textContent = ''; },
+        function (e) { status.textContent = e.message; }).finally(function () { working = false; });
+    });
+    return panel;
   }
 
   // ----- Activity -----
@@ -798,7 +968,27 @@
     if ((m = path.match(/^\/api\/tools\/([^/]+)$/)) && method === 'DELETE') {
       M.tools = M.tools.filter(function (t) { return (t.id || t.name) !== decodeURIComponent(m[1]); }); return ok({ ok: true });
     }
+    if (path === '/api/first-read') return ok({
+      connections: M.tools.filter(function (t) { return t.connector === 'github' && t.kind === 'connector'; })
+        .map(function (t) { return { id: t.id || t.name, name: t.name, scope: t.scope, key_set: t.key_set, ready: true, repos: ['acme/gateway'] }; }),
+      devices: M.agents.map(function (a) { return { name: a.name, active: a.state === 'active', blocked: Array.from(a.blocks || []) }; }),
+      recent: []
+    });
     if (path === '/api/agents') return ok({ agents: M.agents, pending: M.pending });
+    if ((m = path.match(/^\/api\/agents\/p1\/([^/]+)\/access$/))) {
+      var device = M.agents.find(function (a) { return a.name === decodeURIComponent(m[1]); });
+      if (!device) return bad(404, 'not_found', 'Unknown device.');
+      if (!device.blocks) device.blocks = new Set();
+      if (method === 'POST') {
+        if (body.blocked) device.blocks.add(body.connection);
+        else device.blocks.delete(body.connection);
+      }
+      return ok({ connections: M.tools.map(function (tool) {
+        var id = tool.id || tool.name;
+        return { id: id, name: tool.name, blocked: device.blocks.has(id),
+          resources: tool.connector === 'github' ? ['acme/gateway'] : ['all'] };
+      }) });
+    }
     if (path === '/api/pairings/approve') {
       if (!body.code) return bad(400, 'bad_code', 'That code was not found.');
       M.agents.push({ person: 'p1', name: body.name, state: 'active', created: new Date().toISOString(), last_seen: null }); M.pending = []; return ok({ ok: true });

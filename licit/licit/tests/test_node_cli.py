@@ -221,6 +221,21 @@ class NodeCliEndToEnd(unittest.TestCase):
         node_p, py_p = self.node("tools", "|", "sh"), self.python("tools", "|", "sh")
         self.assertEqual((node_p.returncode, node_p.stderr), (2, py_p.stderr))
 
+    def test_04_github_issues_example(self) -> None:
+        """The first read in the quickstart must work only within the configured grant."""
+        self.needs("read")
+        for client in (self.node, self.python):
+            with self.subTest(client=client.__name__):
+                result = client("github", "issues", "list", REPO, "--limit", "1")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                data = json.loads(result.stdout)
+                self.assertEqual(data["repo"], REPO)
+                self.assertEqual(len(data["issues"]), 1)
+                self.assertEqual(data["issues"][0]["state"], "open")
+                denied = client("github", "issues", "list", "acme/payroll", "--limit", "1")
+                self.assertEqual(denied.returncode, 4, denied.stderr)
+                self.assertEqual(denied.stdout, "")
+
     def test_05_mcp_stdio(self) -> None:
         self.needs("read")
         lines = [

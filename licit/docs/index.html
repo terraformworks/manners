@@ -1,28 +1,476 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://*.amazonaws.com; base-uri 'none'; form-action 'none'">
-<title>Licit</title>
-<meta name="description" content="One connection between your AI agents and all your tools.">
-<link rel="stylesheet" href="assets/site.css">
-</head>
-<body>
-<main class="page">
-  <h1 class="brand">Licit</h1>
-  <p class="lead">One connection between your AI agents and all your tools.</p>
-  <ul class="points">
-    <li>Connect each tool once.</li>
-    <li>Every agent gets only what you allowed.</li>
-    <li>Your keys stay in your own vault, on your own server.</li>
-  </ul>
-  <p class="actions">
-    <a class="button" href="start/">Set up Licit</a>
-    <a class="link" href="https://github.com/terraformworks/licit">Source on GitHub</a>
-  </p>
-  <p class="note">Licit is open source and self-hosted. Nobody runs it for you, and nobody else can reach yours.</p>
-  <p class="note">v0: tools are read-only.</p>
-</main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="alternate" type="text/plain" href="llms.txt" title="Licit for agents" />
+    <title>Licit · One gateway for your team’s AI agents.</title>
+    <meta
+      name="description"
+      content="Connect AI agents to GitHub, Linear and MCP tools through one self-hosted gateway. Keep provider keys in your vault, review activity and stop access."
+    />
+    <meta property="og:title" content="Licit · One gateway for your team’s AI agents." />
+    <meta
+      property="og:description"
+      content="A self-hosted gateway for your agents. Try a request, change permissions and watch what gets through."
+    />
+    <meta property="og:image" content="https://licit.sh/cover.jpg" />
+    <meta
+      property="og:image:alt"
+      content="Licit, a self-hosted gateway for connecting AI agents to tools."
+    />
+    <meta name="theme-color" content="#0c0c0e" />
+    <link rel="canonical" href="https://licit.sh/" />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="preload" href="assets/DM-Sans.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="assets/landing.css" />
+    <link rel="stylesheet" href="assets/tour.css" />
+    <script defer src="assets/tour.js"></script>
+    <script defer src="assets/landing.js"></script>
+  </head>
+  <body id="product">
+    <nav class="detail-nav" aria-label="Main navigation">
+      <a class="family" href="https://manners.dev/#licit" aria-label="Manners, back to the collection"
+        ><svg aria-hidden="true" viewBox="0 0 56 40">
+          <path
+            d="M3 3c5-4 16 4 21 10v14C16 34 6 40 3 37S1 25 2 20C1 14 0 6 3 3Zm50 0c-5-4-16 4-21 10v14c8 7 18 13 21 10s2-12 1-17c1-6 2-14 0-17Z"
+          />
+          <rect x="25" y="12" width="6" height="16" rx="2" /></svg
+        >manners.dev</a
+      >
+
+      <div>
+        <a href="#try">Try it</a><a href="#catalog">Integrations</a><a href="#setup">Setup</a><a class="faq-link" href="#faq">FAQ</a>
+        <a class="source" href="https://github.com/terraformworks/manners/tree/main/licit">GitHub ↗</a>
+      </div>
+    </nav>
+    <main>
+      <div id="top">
+<section id="night" aria-label="How Licit works">
+ <canvas id="unfold" aria-hidden="true"></canvas>
+ <div id="explainers" aria-hidden="true">
+  <div id="connections" class="object-scene">
+    <div class="network">
+      <div class="ports services">
+        <div class="terminal github"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></i><span>GitHub</span></div>
+<div class="terminal notion"><i><svg viewBox="0 0 24 24" fill-rule="evenodd"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></svg></i><span>Notion</span></div>
+<div class="terminal linear"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/></svg></i><span>Linear</span></div>
+<div class="terminal stripe"><i><svg viewBox="0 0 24 24" fill-rule="evenodd"><path d="M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z"/></svg></i><span>Stripe MCP</span></div>
+<div class="terminal figma"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20a4 4 0 014-4h4v4a4 4 0 01-8 0z" fill="#24CB71"></path><path d="M12 0v8h4a4 4 0 000-8h-4z" fill="#FF7237"></path><path d="M15.967 16a4 4 0 100-8 4 4 0 000 8z" fill="#00B6FF"></path><path d="M4 4a4 4 0 004 4h4V0H8a4 4 0 00-4 4z" fill="#FF3737"></path><path d="M4 12a4 4 0 004 4h4V8H8a4 4 0 00-4 4z" fill="#874FFF"></path></svg></i><span>Figma MCP</span></div>
+      </div>
+      <div class="hub"><span>Licit</span></div>
+      <div class="ports agents">
+        <div class="terminal claudecode"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10.5h3v3h-3v3h-1.5v3H18v-3h-1.5v3H15v-3H9v3H7.5v-3H6v3H4.5v-3H3v-3H0v-3h3v-6h18Zm-15 0h1.5v-3H6Zm10.5 0H18v-3h-1.5z"/></svg></i><span>Claude Code</span></div>
+<div class="terminal codex"><i><svg viewBox="0 0 24 24" fill-rule="evenodd"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg></i><span>Codex</span></div>
+<div class="terminal googlegemini"><i><svg viewBox="0 0 24 24" fill-rule="evenodd"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg></i><span>Gemini CLI</span></div>
+<div class="terminal cursor"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg></i><span>Cursor</span></div>
+<div class="terminal opencode"><i><svg viewBox="0 0 24 24" fill-rule="evenodd"><path d="M22 24H2V0h20zM17 4.8H7v14.4h10z"/></svg></i><span>OpenCode</span></div>
+
+      </div>
+    </div>
+  </div>
+  <div id="lens-item">
+    <span class="lens-icon"></span><span>List issues</span><small>GitHub</small>
+  </div>
+</div>
+<!--
+Brand marks from Simple Icons (CC0 1.0), v16.41.0. Codex and Figma marks from Lobe Icons v1.107.0.
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+
+ <div id="chapters">
+  <article class="verse start">
+    <h1 id="toolName">Licit</h1>
+    <p>A <span class="blue-ink">self-hosted gateway</span> that controls which tools your AI agents can use.</p>
+    <div class="product-choices"><a class="primary-link" href="#setup">Set up Licit ↓</a><a href="#try">Try a request ↓</a></div>
+  </article>
+  <article class="verse wiring-copy" aria-label="Five example tools and agent clients connected through Licit">
+    <h2 id="connection-head"><span>Connect</span> <span class="last-word">once.</span></h2>
+    <p id="connection-copy" aria-live="polite">Share one GitHub connection across your team’s agents.</p>
+    <button class="compare-link" id="wiring" aria-pressed="false">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h24l-6-6m6 18H4l6 6"/></svg>
+      <span>See it without Licit</span>
+    </button>
+  </article>
+    <article class="verse lookup-copy">
+    <div class="supra">Licit <span>Tool search</span></div>
+    <h2>Find a <br>tool.</h2>
+    <p>An agent looking for issues can ask for just the matching commands. The rest of the catalog stays out of the chat.</p>
+    <div class="choose" role="group" aria-label="Compare ways to search">
+      <button id="use-cli" aria-pressed="true">Command line</button>
+      <button id="use-mcp" aria-pressed="false">MCP</button>
+    </div>
+    <div class="lookup-line" aria-live="polite"><code id="lookup-command">licit search issues</code><p id="lookup-help">Search all your connections from the terminal.</p></div>
+  </article>
+  <article class="verse left-copy lock-copy">
+    <div class="supra">Licit <span>Permissions &amp; keys</span></div>
+    <h2>Set the <br>limits.</h2>
+    <p>You decide which projects to share. Licit uses the key in your vault. The command returns the result without the key.</p>
+    <p class="try-caption">Sample request · What can Maya’s agent read?</p>
+    <div class="choose" role="group" aria-label="Test access to a sample project"><button id="repo1" aria-pressed="true">Store</button><button id="repo2" aria-pressed="false">Payroll</button></div>
+    <p id="sample-outcome" role="status">Allowed · Store is shared.</p>
+  </article>
+  <article class="verse audit-copy">
+    <div class="supra">Licit <span>Sample activity</span></div>
+    <h2>Stop one <br>agent.</h2>
+    <p>See who used each tool. Stop one agent and everyone else can keep working.</p>
+    <div id="sample-log" role="log" aria-live="polite" aria-label="Sample activity, most recent first"></div>
+    <button class="little" id="pause-text">Stop and retry</button>
+  </article>
+
+  <button type="button" id="live-switch" role="switch" aria-checked="true" aria-label="Maya’s agent" hidden>
+   <span class="switch-cap" aria-hidden="true"><i></i><i></i></span>
+   <span class="switch-legend"><b>Maya’s agent</b><span id="switch-status">Active</span></span>
+  </button>
+  <article class="verse finish">
+    <h2 class="sr">Licit</h2>
+    <div class="finish-actions">
+      <a href="#try" id="watch">
+        <span>Try the example</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 23 Q36 20 39 22 L82 48 Q85 50 82 52 L39 78 Q36 80 36 77Z" fill="currentColor"/></svg>
+      </a>
+      <a id="learn" href="#setup">
+        <span>Set up Licit</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M27 73 72 28M28 28H72V72" fill="none" stroke="currentColor" stroke-width="6"/></svg>
+      </a>
+    </div>
+  </article>
+ </div>
+ <div class="thread"><button id="motion" aria-label="Pause animation" title="Pause animation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><nav aria-label="Licit story" id="steps"></nav><button id="advance">Scroll to explore ↓</button></div>
+</section>
+      </div>
+      <section class="guide-section guide-test" id="try">
+        <div class="guide-title">
+          <small>Interactive example · Sample data · Device blocks in preview</small>
+          <h2>One request,<br />two devices.</h2>
+          <p>
+            Both devices belong to Maya. Her GitHub connection can read <b>acme/gateway</b>. Stop her laptop,
+            then run the same command from her desktop.
+          </p>
+          <div class="selection" role="group" aria-label="Sample device">
+            <button data-device="laptop" aria-pressed="true">Laptop</button>
+            <button data-device="desktop" aria-pressed="false">Desktop</button>
+          </div>
+          <div class="actions">
+            <button id="stop">Stop laptop</button>
+            <button id="block">Block GitHub</button>
+          </div>
+          <p id="device-state" role="status"></p>
+        </div>
+        <div class="trial">
+          <div class="row"><strong id="caller">Maya’s laptop</strong><button id="reset">Reset ↺</button></div>
+          <div class="selection" role="group" aria-label="Sample GitHub repository">
+            <button data-repo="gateway" aria-pressed="true">acme/gateway</button>
+            <button data-repo="payroll" aria-pressed="false">acme/payroll</button>
+          </div>
+          <pre><code id="command">licit github issues list acme/gateway --limit 1</code></pre>
+          <button class="primary-link" id="read">Run example →</button>
+          <div id="outcome" role="status" aria-atomic="true"></div>
+          <div class="audit">
+            <strong>Sample activity</strong>
+            <ol id="history" aria-label="Recent requests"></ol>
+          </div>
+        </div>
+      </section>
+      <section class="guide-section comparison" id="comparison">
+        <div class="guide-title">
+          <small>Output selection</small>
+          <h2>Ask for less.</h2>
+          <p>
+            An agent looking up a GitHub issue may only need its title and number. Pick the fields it should
+            get back.
+          </p>
+          <div class="selection" role="group" aria-label="Compare response sizes">
+            <button data-test="full" aria-pressed="false">Full reply</button>
+            <button data-test="filtered" aria-pressed="true">Two fields</button>
+          </div>
+        </div>
+        <div class="evidence">
+          <div><strong id="size-readout">65</strong><span>characters</span></div>
+          <div class="meter"><i></i></div>
+          <code id="response-code">--fields issues.number,issues.title</code>
+          <p id="response-description">Issue #42 and its title.</p>
+          <small
+            >Measured on one issue from Licit’s local GitHub test provider. Counts include the final
+            newline.</small
+          >
+        </div>
+      </section>
+      <section class="guide-section" id="setup">
+        <div class="guide-title">
+          <small>Setup</small>
+          <h2>Get connected.</h2>
+          <p>Run Licit on your computer or in your own AWS account. There’s no Licit subscription. You pay for any infrastructure and services you use.</p>
+        </div>
+        <div class="steps">
+          <section>
+            <h3>1. Start the gateway</h3>
+            <div class="selection" role="group" aria-label="Choose hosting">
+              <button data-host="local" aria-pressed="true">On my computer</button>
+              <button data-host="aws" aria-pressed="false">AWS</button>
+            </div>
+            <div id="local-run">
+              <p>
+                Install Git and <a href="https://docs.astral.sh/uv/">uv ↗</a>. Run these commands from a new folder.
+              </p>
+              <div class="snippet">
+                <pre><code>git clone https://github.com/terraformworks/manners.git
+cd manners/licit
+uv run --no-project --with cryptography==51.0.1 python -m licit.dev up</code></pre>
+                <button class="copy-btn">Copy commands</button>
+              </div>
+              <p>
+                Licit opens the dashboard. Choose a personal or team setup. Use test credentials
+                for this trial. Other programs running as you can access them.
+              </p>
+            </div>
+            <div id="aws-run" hidden>
+              <p>
+                Open the AWS guide, sign in to your own account and review the CloudFormation stack and cost
+                before creating it. When it finishes, open the setup link and keep your gateway address for
+                pairing.
+              </p>
+              <a class="out" href="start/">AWS setup guide →</a>
+            </div>
+          </section>
+          <section>
+            <h3>2. Add a tool</h3>
+            <p>Running the preview build? Open <b>First request</b> to connect GitHub, pair a device and check your first read in one place. On the public build, follow the steps below.</p>
+            <p>
+              In <b>Tools</b>, add GitHub. Give the connection a name, choose the owner and list the
+              repositories to share. Enter your provider key in the dashboard.
+            </p>
+            <p>
+              Choose <b>Private</b> for your own use, or <b>Shared</b> to give your team access. You can also
+              <a href="#catalog">connect an MCP server</a>.
+            </p>
+          </section>
+          <section>
+            <h3>3. Pair your agent</h3>
+            <p>
+              On the agent’s computer, use Node 20 or newer. Replace the example address with the one shown in
+              your dashboard.
+            </p>
+            <div class="snippet">
+              <pre><code id="login-example">npm i -g github:terraformworks/licit
+licit login --url http://127.0.0.1:8080</code></pre>
+              <button class="copy-btn">Copy commands</button>
+            </div>
+            <p>Approve the matching code under <b>Agents</b>. Then choose how your agent will use Licit.</p>
+            <div class="selection" role="group" aria-label="Choose agent interface">
+              <button data-client="cli" aria-pressed="true">CLI</button>
+              <button data-client="codex" aria-pressed="false">Codex</button
+              ><button data-client="claude" aria-pressed="false">Claude Code</button>
+              <button data-client="mcp" aria-pressed="false">Other MCP clients</button>
+            </div>
+            <p id="client-description">Find your connections and look up an issue command.</p>
+            <div class="snippet">
+              <pre><code id="client-example">licit tools
+licit search issues</code></pre>
+              <button class="copy-btn">Copy commands</button>
+            </div>
+          </section>
+          <section>
+            <h3>4. Verify the connection</h3>
+            <p>
+              Replace <b>github</b> with the connection ID shown under <b>Tools</b> and
+              <b>acme/gateway</b> with a repository in scope. Run the read and check its entry under
+              <b>Activity</b>.
+            </p>
+            <div class="snippet">
+              <pre><code>licit github issues list acme/gateway --limit 1</code></pre>
+              <button class="copy-btn">Copy command</button>
+            </div>
+            <p>
+              Under <b>Agents</b>, stop this test device and repeat the command. Resume it and try again.
+              Check <b>Activity</b> for the result.
+            </p>
+          </section>
+        </div>
+      </section>
+      <section id="catalog" class="directory-guide">
+        <div class="guide-title">
+          <small>Integrations</small>
+          <h2>Bring your tools.</h2>
+          <p>
+            Start with a built-in connector or add a remote server through the Model Context Protocol (MCP).
+          </p>
+        </div>
+        <div class="selection" role="group" aria-label="Filter integrations">
+          <button data-filter="all" aria-pressed="true">All</button
+          ><button data-filter="native" aria-pressed="false">Built-in</button
+          ><button data-filter="remote" aria-pressed="false">Featured MCP</button>
+        </div>
+        <!-- Brand marks from Simple Icons (CC0 1.0). -->
+        <div class="integrations">
+          <article data-kind="native">
+            <i data-logo="github"
+              ><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <title>GitHub</title>
+                <path
+                  d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+                /></svg
+            ></i>
+            <h3>GitHub</h3>
+            <small>Built-in · Read only</small>
+            <p>Read files, issues, pull requests, commit history and checks in selected repositories.</p>
+            <details>
+              <summary>Connect GitHub</summary>
+              <p>
+                Choose GitHub under Tools. Select your GitHub owner and repositories, then save the provider
+                key in Licit.
+              </p>
+            </details>
+          </article>
+          <article data-kind="native">
+            <i data-logo="linear"
+              ><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <title>Linear</title>
+                <path
+                  d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"
+                /></svg
+            ></i>
+            <h3>Linear</h3>
+            <small>Built-in · Read only</small>
+            <p>List issues or open a specific issue in a Linear team you allow.</p>
+            <details>
+              <summary>Connect Linear</summary>
+              <p>
+                Add Linear in Tools. Supply the workspace ID, allowed team IDs and key through your own
+                dashboard.
+              </p>
+            </details>
+          </article>
+          <article data-kind="remote">
+            <i data-logo="notion"
+              ><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <title>Notion</title>
+                <path
+                  d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"
+                /></svg
+            ></i>
+            <h3>Notion</h3>
+            <small>Remote MCP</small>
+            <p>
+              Connect a Notion workspace through its hosted server. Use pages your authorized account can
+              access.
+            </p>
+            <details>
+              <summary>Connection details</summary>
+              <p>
+                Choose the Notion server in Tools and complete the provider’s sign-in. Review the permissions
+                before connecting.
+              </p>
+              <code>https://mcp.notion.com/mcp</code
+              ><a href="https://developers.notion.com/guides/mcp/get-started-with-mcp">Notion guide ↗</a>
+            </details>
+          </article>
+          <article data-kind="remote">
+            <i data-logo="linear"
+              ><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <title>Linear</title>
+                <path
+                  d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"
+                /></svg
+            ></i>
+            <h3>Linear MCP</h3>
+            <small>Remote MCP</small>
+            <p>Use Linear’s hosted tool catalog with the permissions you authorize.</p>
+            <details>
+              <summary>Connection details</summary>
+              <p>Select Linear’s remote server and sign in. Leave the read-only filter on for your trial.</p>
+              <code>https://mcp.linear.app/mcp</code><a href="https://linear.app/docs/mcp">Linear guide ↗</a>
+            </details>
+          </article>
+        </div>
+        <p class="diagram-note">The opening diagram shows an example setup. GitHub and Linear are built in. Other services, including Stripe and Figma, need a compatible remote MCP server and the right permissions.</p>
+        <div class="more-servers">
+          <h3>Another MCP server?</h3>
+          <p>
+            Search the public MCP Registry from <b>Tools</b> or enter a remote server’s HTTPS address. Check
+            the publisher and review the requested access.
+          </p>
+          <a class="out" href="https://registry.modelcontextprotocol.io/">Explore the registry ↗</a>
+        </div>
+      </section>
+      <section class="voices" aria-labelledby="voices-title" hidden>
+        <div class="voices-intro">
+          <h2 id="voices-title">What people say.</h2>
+          <p>From people using Licit to connect their agents to their tools.</p>
+        </div>
+        <div class="voice-cloud" id="quotes-wall"></div>
+        <button class="show-quotes" aria-controls="quotes-wall" aria-expanded="false" hidden></button>
+      </section>
+      <section class="guide-section" id="faq">
+        <div class="guide-title">
+          <small>FAQ</small>
+          <h2>What to know.</h2>
+        </div>
+        <div class="steps">
+          <details open>
+            <summary>Can an agent make changes?</summary>
+            <p>
+              The built-in connectors are read-only. For remote MCP servers, Licit starts with the tools the
+              server labels read-only. Allowing all commands can enable writes and deletes without asking
+              again.
+            </p>
+          </details>
+          <details>
+            <summary>Do two agents have separate permissions?</summary>
+            <p>
+              Devices inherit their owner’s grants by default, including new connections. Stop one device to
+              block future calls. The preview adds connection blocks under <b>Agents → Connection access</b>. Removing a block restores only the grants the account still has. Neither control can undo completed actions.
+            </p>
+          </details>
+          <details>
+            <summary>Where do credentials live?</summary>
+            <p>
+              Your gateway holds the provider credentials. Private tools are hidden from teammates. The
+              machine’s administrator still controls the host.
+            </p>
+          </details>
+          <details>
+            <summary>Is Licit free?</summary>
+            <p>There’s no Licit subscription. The <a href="https://github.com/terraformworks/manners/tree/main/licit">source is public</a>. A licence hasn’t been selected yet. Hosting and provider charges depend on the services you choose.</p>
+          </details>
+          <details>
+            <summary>What goes in Activity?</summary>
+            <p>
+              The time, person, agent, command and result status. The activity record leaves out the request
+              arguments and returned content.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="guide-foot">
+      <a href="https://manners.dev/">Manners.dev ↗</a><a href="llms.txt">Guide for agents ↗</a
+      ><a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
 </html>

@@ -62,6 +62,8 @@ LICIT_ALLOWED_REASONS: frozenset[str | None] = (
             "pair_approved",
             "pair_locked",
             "grant_set",
+            "device_block",
+            "device_restore",
             # A person chose which commands of an MCP tool agents get (16 Dec 2026).
             "allow_read",
             "allow_all",
@@ -397,6 +399,17 @@ class LicitStore:
             )
             conn.execute(
                 """
+                CREATE TABLE IF NOT EXISTS device_blocks (
+                    person TEXT NOT NULL,
+                    caller TEXT NOT NULL,
+                    connection TEXT NOT NULL,
+                    PRIMARY KEY (person, caller, connection),
+                    FOREIGN KEY (person, caller) REFERENCES callers(person, name)
+                )
+                """
+            )
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS grants (
                     person TEXT NOT NULL,
                     connection TEXT NOT NULL,
@@ -648,16 +661,25 @@ class LicitStore:
             raise Denied()
         scoped = _scoped_binding(principal, binding)
         bind_gen: int | None = None
+        blocked: frozenset[str] = frozenset()
         if scoped:
+            owner, caller = scoped.split("/", 1)
+            if owner != principal:
+                raise Denied()
             bind_gen = cls._active_gate_gen(conn, f"client:{scoped}")
             if bind_gen is None:
                 raise Denied()
+            blocked = frozenset(row[0] for row in conn.execute(
+                "SELECT connection FROM device_blocks WHERE person = ? AND caller = ?",
+                (principal, caller),
+            ))
         return GateSnapshot(
             principal=principal,
             binding=scoped,
             control=ctrl_gen,
             principal_gen=prin_gen,
             binding_gen=bind_gen,
+            blocked_providers=blocked,
         )
 
     @staticmethod
@@ -1817,6 +1839,64 @@ class LicitStore:
         with self._tx(commit=False) as conn:
             return self._read_active_gates(conn, principal, binding)
 
+    def device_access(self, person: str, caller: str) -> list[dict[str, Any]]:
+        """Show only the owner's current grants, including while this device is stopped."""
+        with self._tx(commit=False) as conn:
+            if not conn.execute(
+                "SELECT 1 FROM callers WHERE person=? AND name=? AND kind='device'", (person, caller)
+            ).fetchone():
+                raise Denied()
+            rows = conn.execute(
+                """SELECT g.connection, g.resources_json, b.connection IS NOT NULL AS blocked
+                   FROM grants g LEFT JOIN device_blocks b
+                     ON b.person=g.person AND b.connection=g.connection AND b.caller=?
+                   WHERE g.person=? AND g.active=1 ORDER BY g.connection""",
+                (caller, person),
+            ).fetchall()
+            result = []
+            for row in rows:
+                name = row["connection"]
+                private, owner = self._private_owner_of(conn, name, hint_person=person)
+                if not private or owner == person:
+                    result.append({"id": name, "blocked": bool(row["blocked"]),
+                                   "resources": json.loads(row["resources_json"])})
+            return result
+
+    def set_device_block(self, person: str, caller: str, connection: str, *, blocked: bool) -> None:
+        """A block follows the connection name across grant refreshes and reconnects."""
+        if type(blocked) is not bool or not ports.valid_connection_name(connection):
+            raise ValueError("invalid device block")
+        with self._tx() as conn:
+            args = (person, caller, connection)
+            private, owner = self._private_owner_of(conn, connection, hint_person=person)
+            if (private and owner != person) or not conn.execute(
+                """SELECT 1 FROM callers c JOIN grants g ON c.person=g.person
+                   WHERE c.person=? AND c.name=? AND c.kind='device'
+                     AND g.connection=? AND g.active=1""", args
+            ).fetchone():
+                raise Denied()
+            if blocked:
+                changed = conn.execute(
+                    "INSERT OR IGNORE INTO device_blocks (person, caller, connection) VALUES (?,?,?)", args
+                )
+            else:
+                changed = conn.execute(
+                    "DELETE FROM device_blocks WHERE person=? AND caller=? AND connection=?", args
+                )
+            if not changed.rowcount:
+                return
+            # Invalidate older admissions for this device, even if a block
+            # is added and removed during a call. Never alter its stop flag.
+            gate = f"client:{person}/{caller}"
+            if conn.execute("UPDATE gates SET generation=generation+1 WHERE name=?", (gate,)).rowcount != 1:
+                raise Denied()
+            self._bump_revision(conn)
+            self._insert_receipt_in_tx(
+                conn, principal=person, binding=caller, method="admin", provider=connection,
+                outcome="hold" if blocked else "lift",
+                reason="device_block" if blocked else "device_restore",
+            )
+
     def grant(self, principal: str, provider: str) -> tuple[Grant, int] | None:
         with self._tx(commit=False) as conn:
             is_priv, owner = self._private_owner_of(conn, provider, hint_person=principal)
@@ -1843,7 +1923,7 @@ class LicitStore:
     def admit(self, gen: GateSnapshot, op: AdmittedOp) -> str:
         with self._tx(commit=True) as conn:
             current = self._read_active_gates(conn, gen.principal, gen.binding)
-            if current.digest() != gen.digest():
+            if current.digest() != gen.digest() or op.provider in current.blocked_providers:
                 raise Denied()
             is_priv, owner = self._private_owner_of(conn, op.provider, hint_person=gen.principal)
             if is_priv and owner != gen.principal:

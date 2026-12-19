@@ -1,12 +1,14 @@
 # Licit
 
-One connection between your AI agents and all your tools. Your keys stay in your own vault. Each agent gets only what you allowed. You can see and stop everything.
+One gateway for your team’s AI agents. Connect GitHub, Linear or a remote MCP server once. Choose who can use it, see what each agent calls and stop access from your dashboard. Provider keys stay in your vault.
 
-You host Licit yourself. Nobody else can reach it.
+Licit runs on your own computer or in your AWS account. Agents use one `licit` command or a single MCP server.
 
-**Status: v0.2, December 2026.** Read-only tools. No licence has been chosen yet.
+**December 2026** · This directory contains the v0.3.0 gateway and the Node CLI. The CLI still installs from the standalone repository. No licence has been chosen yet.
 
 ## Try it on your own computer
+
+From the `licit/` directory of this repository, run the following with [uv](https://docs.astral.sh/uv/).
 
 ```
 uv run --no-project --with cryptography==51.0.1 python -m licit.dev up
@@ -31,7 +33,7 @@ npm i -g github:terraformworks/licit
 licit login --url <your Licit address>
 ```
 
-`login` shows a code. Approve it on the dashboard's **Agents** page. Then `licit tools` lists what that agent may use.
+`login` shows a code. Approve it on the dashboard's **Agents** page. Then `licit tools` lists the connections available to the agent. [Try your first GitHub read](licit/QUICKSTART.md#4-read-one-github-issue).
 
 For agent apps that only take MCP servers, the same command is the bridge: `claude mcp add licit -- licit mcp`.
 
@@ -42,7 +44,7 @@ No Node? `curl -fsSL <your Licit address>/install.sh | sh -s -- <your Licit addr
 | Folder | What it is |
 |---|---|
 | `licit/` | Licit: the front, the broker, the relay, the dashboard (`console/`), the AWS install (`aws/`), the local setup page (`setup/`) |
-| `docs/` | The public website and its setup page |
+| `docs/` | The landing page, [agent guide](docs/llms.txt) and AWS setup. Preview with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` from this directory. |
 | `cli/` | The `licit` command, in Node, with no dependencies |
 | `core/`, `connectors/`, `trial/` | The gateway core, the GitHub and Linear connectors, and the wire rules they share |
 | `licit/V0.md` | What v0 is, how its parts talk, and its honest limits |
@@ -57,8 +59,9 @@ uv run --no-project --with cryptography==51.0.1 python -m unittest discover -s .
 ## Honest limits of v0
 
 - Sign-in is email and password, not passkeys.
-- Tools are read-only.
+- The built-in GitHub and Linear connectors only read data. By default, Licit offers remote MCP commands the server marks as read-only. **Allow all** can enable writes and deletes without a separate approval for each call.
+- Devices inherit their owner’s grants. Under **Agents → Connection access**, the owner can block an individual connection on one device. This leaves other devices and the underlying grants unchanged. Stopping an individual agent blocks future calls and cannot undo a completed action.
 - A pasted key passes through the dashboard's memory on its way to the vault. It is never stored or logged outside the vault.
 - Between AWS's web address and the server, traffic is plain HTTP inside your own private network. The server has no port open to the internet.
 - One server, one region. On the server the dashboard and the front run as one system user; neither holds a tool key.
-- Connected MCP servers are forgotten when the server restarts.
+- Remote MCP connections persist across restarts. Finish any pending sign-in before restarting.

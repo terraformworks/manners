@@ -67,7 +67,7 @@ TOPICS: dict[str, str] = {
         "\n"
         "- Each `licit` MCP call runs one command only; shell operators (`|`, `;`, `&&`, `>`, `$()`) are refused.\n"
         "- Pipes and joins run on the agent's own machine with the `licit` command, for example "
-        "`licit github issue list acme/app | jq ...`.\n"
+        "`licit github issues list acme/app | jq '.issues[].title'`.\n"
         "- Every `licit` command in a pipeline is signed and checked again by Licit on its own.\n"
     ),
     "connect": (

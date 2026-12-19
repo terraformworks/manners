@@ -131,8 +131,8 @@ class V0EndToEnd(unittest.TestCase):
     def mark(self, step: str) -> None:
         type(self).done.add(step)
 
-    def licit(self, *args: str, timeout: float = 30) -> subprocess.CompletedProcess:
-        env = dict(os.environ, LICIT_HOME=str(self.agent_home), PYTHONPATH=str(GATEWAY))
+    def licit(self, *args: str, timeout: float = 30, home: Path | None = None) -> subprocess.CompletedProcess:
+        env = dict(os.environ, LICIT_HOME=str(home or self.agent_home), PYTHONPATH=str(GATEWAY))
         p = subprocess.run([sys.executable, "-m", "licit.cli", *args], cwd=GATEWAY, env=env,
                            capture_output=True, text=True, timeout=timeout)
         self.seen.append((p.stdout + p.stderr).encode())
@@ -201,9 +201,13 @@ class V0EndToEnd(unittest.TestCase):
 
     def test_05_pair_device_with_cli(self) -> None:
         self.needs("claim")
-        env = dict(os.environ, LICIT_HOME=str(self.agent_home), PYTHONPATH=str(GATEWAY))
+        self.pair_device(self.agent_home, "laptop")
+        self.mark("pair")
+
+    def pair_device(self, home: Path, name: str) -> None:
+        env = dict(os.environ, LICIT_HOME=str(home), PYTHONPATH=str(GATEWAY))
         proc = subprocess.Popen(
-            [sys.executable, "-m", "licit.cli", "login", "--url", self.origin, "--label", "e2e-laptop",
+            [sys.executable, "-m", "licit.cli", "login", "--url", self.origin, "--label", "e2e-" + name,
              "--poll-interval", "0.3", "--timeout", "30"],
             cwd=GATEWAY, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         try:
@@ -220,8 +224,8 @@ class V0EndToEnd(unittest.TestCase):
                 out, err = proc.communicate(timeout=5)
                 self.fail(f"licit login printed no pairing code: {out} {err}")
             pending = self.ok(self.owner, "GET", "/api/agents")["pending"]
-            self.assertTrue(any(p["label"] == "e2e-laptop" for p in pending), pending)
-            self.ok(self.owner, "POST", "/api/pairings/approve", {"code": code, "name": "laptop"})
+            self.assertTrue(any(p["label"] == "e2e-" + name for p in pending), pending)
+            self.ok(self.owner, "POST", "/api/pairings/approve", {"code": code, "name": name})
             out, err = proc.communicate(timeout=20)
         finally:
             if proc.poll() is None:
@@ -231,8 +235,7 @@ class V0EndToEnd(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"licit login failed: {err}")
         self.assertTrue(json.loads(out)["approved"])
         agents = self.ok(self.owner, "GET", "/api/agents")["agents"]
-        self.assertTrue(any(a["name"] == "laptop" and a["state"] == "active" for a in agents), agents)
-        self.mark("pair")
+        self.assertTrue(any(a["name"] == name and a["state"] == "active" for a in agents), agents)
 
     def test_06_tools_and_github_read(self) -> None:
         self.needs("pair", "tool")
@@ -251,6 +254,58 @@ class V0EndToEnd(unittest.TestCase):
         self.assertEqual(p.returncode, 0, f"GitHub read failed: {p.stdout} {p.stderr}")
         self.assertIn(REPO, p.stdout)
         self.mark("read")
+
+    def test_07_device_block_and_stop_are_independent(self) -> None:
+        self.needs("read")
+        second = self.tmp / "desktop"
+        self.pair_device(second, "desktop")
+        path = f"/api/agents/{self.founder_person}/laptop"
+        self.assertEqual(self.ok(self.owner, "GET", "/api/first-read")["recent"], [])
+        command = ("github", "issues", "list", REPO, "--limit", "1")
+        first = self.licit(*command)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        first_read = self.ok(self.owner, "GET", "/api/first-read")
+        self.assertEqual(first_read["connections"][0]["repos"], [REPO])
+        self.assertTrue(first_read["connections"][0]["ready"])
+        self.assertTrue(first_read["connections"][0]["key_set"])
+        self.assertEqual([(r["device"], r["connection"]) for r in first_read["recent"]], [("laptop", "github")])
+        self.assertNotIn(json.loads(first.stdout)["issues"][0]["title"], json.dumps(first_read))
+        self.assertIn("github", self.licit("search", "issues").stdout)
+        filtered = self.licit(*command, "--fields", "issues.number,issues.title")
+        issue = json.loads(first.stdout)["issues"][0]
+        self.assertEqual(json.loads(filtered.stdout), {
+            "issues": [{"number": issue["number"], "title": issue["title"]}]
+        })
+        self.assertEqual(self.licit(*command, home=second).stdout, first.stdout)
+
+        def set_block(blocked: bool) -> None:
+            result = self.ok(self.owner, "POST", path + "/access", {"connection": "github", "blocked": blocked})
+            self.assertEqual(result["connections"], [
+                {"id": "github", "name": "github", "resources": [REPO], "blocked": blocked}
+            ])
+
+        def refused() -> None:
+            p = self.licit(*command)
+            self.assertEqual((p.returncode, p.stdout), (4, ""), p.stderr)
+            self.assertEqual(self.licit(*command, home=second).stdout, first.stdout)
+
+        set_block(True)
+        self.assertNotIn("github", self.licit("tools").stdout)
+        self.assertNotIn("github", self.licit("search", "issues").stdout)
+        refused()
+        self.ok(self.owner, "POST", path + "/stop")
+        self.ok(self.owner, "POST", path + "/lift")
+        refused()
+        self.ok(self.owner, "POST", path + "/stop")
+        set_block(False)
+        refused()
+        self.ok(self.owner, "POST", path + "/lift")
+        self.assertEqual(self.licit(*command).stdout, first.stdout)
+        self.assertEqual(self.licit("github", "issues", "list", "acme/payroll").returncode, 4)
+        items = self.ok(self.owner, "GET", "/api/activity?limit=100")["items"]
+        outcomes = {item["outcome"] for item in items if item["agent"] == "laptop"}
+        self.assertTrue({"Blocked on device", "Block removed"} <= outcomes, outcomes)
+        self.assertNotIn(issue["title"], json.dumps(items))
 
     def test_07_teammate_sees_shared_tool(self) -> None:
         self.needs("invite", "tool")

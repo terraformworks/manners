@@ -26,7 +26,8 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, quote, urlsplit
 
-from connectors.base import Grant
+from connectors.base import Denied, Grant
+from connectors.github import repositories_in_scope
 
 from .. import devices, ports, wire
 from ..store import LicitStore, valid_caller_name
@@ -637,10 +638,14 @@ class Api:
             route = lambda: self.tool_delete(p[1])  # noqa: E731
         elif m == "GET" and p == ["agents"]:
             route = self.agents
+        elif m == "GET" and p == ["first-read"]:
+            route = self.first_read
         elif m == "POST" and p == ["pairings", "approve"]:
             route = self.pair_approve
         elif m == "POST" and len(p) == 4 and p[0] == "agents" and p[3] in ("stop", "lift"):
             route = lambda: self.agent_gate(p[1], p[2], p[3])  # noqa: E731
+        elif m in ("GET", "POST") and len(p) == 4 and p[0] == "agents" and p[3] == "access":
+            route = lambda: self.agent_access(p[1], p[2])  # noqa: E731
         elif m == "GET" and p == ["activity"]:
             route = self.activity
         elif m == "GET" and p == ["install"]:
@@ -1140,6 +1145,41 @@ class Api:
 
     # ------------------------------------------------------------ agents
 
+    def first_read(self) -> dict:
+        """Guide the signed-in person's first read without running a provider request."""
+        person = self.need_user()["person"]
+        store = self.c.store()
+        connections = []
+        for tool in self.tools()["tools"]:
+            if tool["source"] != "builtin" or tool["connector"] != "github":
+                continue
+            name = tool["id"]
+            grant = store.grant(person, name)
+            if not grant or not ports.valid_connection_name(name):
+                continue
+            # Only connector-validated values may appear in a copyable command.
+            repos = sorted("/".join(parts) for parts in repositories_in_scope(grant[0]).values())
+            connections.append({"id": name, "name": tool["name"], "scope": tool["scope"],
+                                "key_set": tool["key_set"], "ready": tool["commands"] > 0, "repos": repos})
+
+        # Even staff only see their own devices and receipts here. Receipts
+        # establish the operation and device, never the repository argument.
+        devices = []
+        for caller in store.list_callers(person=person):
+            if caller["kind"] == "device":
+                name = caller["caller"]
+                blocked = [c["id"] for c in store.device_access(person, name) if c["blocked"]]
+                devices.append({"name": name, "active": caller["effective_active"], "blocked": blocked})
+        github = {c["id"] for c in connections}
+        recent = {}
+        for row in store.receipts(person=person, last=100):
+            name = row["connection"]
+            if (name in github and row["caller"] and row["outcome"] == "allowed"
+                    and row["method"] == "tools/call" and row["operation"] == name + "_issues_list"):
+                recent[(row["caller"], name)] = {"device": row["caller"], "connection": name,
+                                                "id": row["id"], "time": _iso(row["time"])}
+        return {"connections": connections, "devices": devices, "recent": list(recent.values())}
+
     def agents(self) -> dict:
         u = self.need_user()
         store = self.c.store()
@@ -1192,6 +1232,27 @@ class Api:
             store.lift_caller(person, name)
         return {"ok": True}
 
+    def agent_access(self, person: str, name: str) -> dict:
+        # A staff member may stop a teammate's device, but cannot inspect
+        # their private connections or remove their device restrictions.
+        if person != self.need_user()["person"]:
+            raise ApiError(403, "not_allowed", "Only the device owner can manage its connections.")
+        store = self.c.store()
+        try:
+            if self.method == "POST":
+                connection = self.body.get("connection")
+                blocked = self.body.get("blocked")
+                if (set(self.body) != {"connection", "blocked"} or type(blocked) is not bool
+                        or not ports.valid_connection_name(connection)):
+                    raise ApiError(400, "bad_request", "Choose a connection and a block setting.")
+                store.set_device_block(person, name, connection, blocked=blocked)
+            items = store.device_access(person, name)
+        except Denied:
+            raise ApiError(404, "not_found", "That device or connection is unavailable.") from None
+        for item in items:
+            item["name"] = self._display(item["id"])
+        return {"connections": items}
+
     # ------------------------------------------------------------ activity and install
 
     def activity(self) -> dict:
@@ -1221,6 +1282,8 @@ class Api:
             else:
                 command = conn or r["method"]
             outcome = r["outcome"] if not r["reason"] else f"{r['outcome']} ({r['reason']})"
+            if r["reason"] in ("device_block", "device_restore"):
+                outcome = "Blocked on device" if r["reason"] == "device_block" else "Block removed"
             items.append({"time": _iso(r["time"]), "person": r["person"], "agent": r["caller"],
                           "command": command, "outcome": outcome})
         return {"items": items}

@@ -198,6 +198,9 @@ class GateSnapshot:
     provider: str | None = None
     grant_version: int | None = None
     operation: str | None = None
+    # Only subtract from principal grants. Stores supporting device blocks
+    # must advance binding_gen when this set changes, even on restore.
+    blocked_providers: frozenset[str] = frozenset()
 
     def digest(self) -> str:
         """Return a stable SHA-256 digest of the active gate generations."""

@@ -43,6 +43,7 @@ from .base import (
     MAX_TEXT,
     Connector,
     Denied,
+    Grant,
     HttpTransport,
     Invalid,
     Operation,
@@ -305,6 +306,17 @@ def _parse_full_name(value: str) -> tuple[str, str] | None:
     return owner, name
 
 
+def repositories_in_scope(grant: Grant) -> dict[str, tuple[str, str]]:
+    """Canonical, validated owner/repo names for the connector and console."""
+    allowed = {}
+    if _valid_owner(grant.workspace):
+        for resource in grant.resources:
+            parsed = _parse_full_name(resource)
+            if parsed and parsed[0].lower() == grant.workspace.lower():
+                allowed[resource.lower()] = parsed
+    return allowed
+
+
 def _normalize_path(path: str) -> str:
     if not isinstance(path, str) or not 1 <= len(path) <= MAX_PATH_LEN:
         raise Invalid()
@@ -535,17 +547,9 @@ class GitHubConnector(Connector):
 
     def _allowed_repos(self, grant) -> dict[str, tuple[str, str]]:
         """Return `{lower_full_name: (owner, repo)}` permitted inside `grant.workspace`."""
-        if grant.provider != self.provider or not _valid_owner(grant.workspace):
+        if grant.provider != self.provider:
             raise Denied()
-        workspace_lower = grant.workspace.lower()
-        allowed: dict[str, tuple[str, str]] = {}
-        for resource in grant.resources:
-            parsed = _parse_full_name(resource)
-            if parsed is None:
-                continue
-            owner, name = parsed
-            if owner.lower() == workspace_lower:
-                allowed[f"{owner}/{name}".lower()] = (owner, name)
+        allowed = repositories_in_scope(grant)
         if not allowed:
             raise Denied()
         return allowed
